@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root{
     --f-title:'Black Han Sans', sans-serif;
@@ -244,6 +245,26 @@
   .streak-badge{display:inline-block; margin-top:15px; background:linear-gradient(135deg,var(--amber),#eaa11f); color:#5a3d00; font-family:var(--f-head); padding:9px 18px; border-radius:12px; font-size:16px;}
 
   .footer-tip{text-align:center; margin-top:28px; color:#a6bcc4; font-size:15px; line-height:1.5;}
+
+  /* ===== 저장 방법 선택 모달 ===== */
+  .modal-overlay{position:fixed; inset:0; background:rgba(20,60,80,.45); z-index:50; display:flex; align-items:center; justify-content:center; padding:20px;}
+  .modal-box{background:#fff; border-radius:24px; padding:28px 24px 22px; max-width:440px; width:100%; box-shadow:0 24px 60px -20px rgba(0,0,0,.4); position:relative; text-align:center; border:4px solid #fff;}
+  .modal-box::before{content:""; position:absolute; top:0; left:0; right:0; height:8px; border-radius:20px 20px 0 0; background:linear-gradient(90deg,var(--blue),var(--amber),var(--coral));}
+  .modal-x{position:absolute; top:12px; right:14px; border:none; background:#f0f6f8; color:#6f8f9c; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;}
+  .modal-x:hover{background:#e2eef2;}
+  .modal-title{font-family:var(--f-head); font-size:23px; color:var(--ink); margin:6px 0 4px;}
+  .modal-sub{font-family:var(--f-body); font-size:16px; color:#7a9aa6; margin:0 0 18px;}
+  .modal-actions{display:flex; flex-direction:column; gap:11px;}
+  .msave-btn{display:flex; align-items:center; gap:14px; text-align:left; cursor:pointer; border:2px solid var(--line); background:#fbfeff; border-radius:16px; padding:13px 15px; transition:transform .08s, border-color .12s, background .12s;}
+  .msave-btn:hover{border-color:var(--blue); background:#f0faff;}
+  .msave-btn:active{transform:scale(.98);}
+  .msave-btn:disabled{opacity:.5; cursor:default;}
+  .msave-btn .mi{font-size:28px; flex:0 0 auto; width:48px; height:48px; border-radius:13px; display:flex; align-items:center; justify-content:center;}
+  .msave-btn.print .mi{background:#e2f2fb;} .msave-btn.pdf .mi{background:#fff2e0;} .msave-btn.img .mi{background:#e6f8f1;}
+  .msave-btn .mtxt{display:flex; flex-direction:column;}
+  .msave-btn b{font-family:var(--f-head); font-size:18px; color:var(--ink);}
+  .msave-btn small{font-size:13px; color:#93b0bb;}
+  .modal-note{font-family:var(--f-body); font-size:15px; color:var(--blue-deep); margin:15px 0 0; min-height:20px;}
 
   /* ===== 인쇄 전용 (업그레이드 유아 친화 디자인) ===== */
   #printArea{display:none;}
@@ -533,6 +554,21 @@
     </div>
 
     <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트·습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다.</p>
+  </div>
+
+  <!-- ========== 저장 방법 선택 모달 ========== -->
+  <div id="saveModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <button class="modal-x" id="modalClose" title="닫기">✕</button>
+      <h3 class="modal-title">어떻게 저장할까요? 🖨️</h3>
+      <p class="modal-sub">방학플래너 3장을 원하는 방법으로 받아요</p>
+      <div class="modal-actions">
+        <button class="msave-btn print" id="mPrint"><span class="mi">🖨️</span><span class="mtxt"><b>프린트하기</b><small>프린터로 종이에 인쇄해요</small></span></button>
+        <button class="msave-btn pdf" id="mPdf"><span class="mi">📄</span><span class="mtxt"><b>PDF로 저장</b><small>3장짜리 PDF 파일로 저장해요</small></span></button>
+        <button class="msave-btn img" id="mImg"><span class="mi">🖼️</span><span class="mtxt"><b>사진으로 저장</b><small>이미지 파일로 저장해요</small></span></button>
+      </div>
+      <p class="modal-note" id="modalNote"></p>
+    </div>
   </div>
 
   <!-- ========== 인쇄 전용 (2페이지) ========== -->
@@ -1181,6 +1217,84 @@ function savePDF(){
 }
 function fileBase(){ const n=(document.getElementById('childName').value||'').trim(), t=(document.getElementById('planTitle').value||'생활계획표').trim(); return (n?n+'_':'')+t; }
 
+/* ===== 저장 방법 선택 (프린트 / PDF / 사진) ===== */
+function openSaveModal(){ document.getElementById('modalNote').textContent=''; document.querySelectorAll('.msave-btn').forEach(b=>b.disabled=false); document.getElementById('saveModal').style.display='flex'; }
+function closeSaveModal(){ document.getElementById('saveModal').style.display='none'; }
+// html2canvas가 복잡한 SVG transform을 잘 못 그려서, 캡처 직전 SVG 장식을 PNG로 바꿔치기
+async function rasterizeSvgsIn(root){
+  const svgs=[...root.querySelectorAll('svg.pdeco')];
+  const replaced=[];
+  for(const svg of svgs){
+    const w=svg.clientWidth, h=svg.clientHeight;
+    if(!w||!h) continue;
+    const clone=svg.cloneNode(true);
+    clone.setAttribute('width',w); clone.setAttribute('height',h);
+    if(!clone.getAttribute('xmlns')) clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    const xml=new XMLSerializer().serializeToString(clone);
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+    let im;
+    try{ im=await new Promise((res,rej)=>{ const x=new Image(); x.onload=()=>res(x); x.onerror=rej; x.src=url; }); }
+    catch(e){ continue; }
+    const cv=document.createElement('canvas'); cv.width=Math.round(w*2); cv.height=Math.round(h*2);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    const png=document.createElement('img');
+    png.src=cv.toDataURL('image/png');
+    png.setAttribute('class', svg.getAttribute('class'));
+    png.style.cssText=svg.style.cssText;
+    svg.style.display='none';
+    svg.parentNode.insertBefore(png, svg);
+    replaced.push({svg,png});
+  }
+  return replaced;
+}
+function restoreSvgs(replaced){ replaced.forEach(({svg,png})=>{ svg.style.display=''; png.remove(); }); }
+// 인쇄용 3페이지를 화면 밖에서 A4 크기로 렌더 → 캡처 → 원복
+async function withPrintPagesVisible(fn){
+  buildPrintArea();
+  const area=document.getElementById('printArea');
+  area.style.display='block'; area.style.position='fixed'; area.style.left='-10000px'; area.style.top='0'; area.style.zIndex='-1';
+  const pages=[...area.querySelectorAll('.print-page')];
+  pages.forEach(p=>{ p.style.width='794px'; p.style.height='1123px'; });
+  let replaced=[];
+  try{
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    replaced=await rasterizeSvgsIn(area);
+    return await fn(pages);
+  }
+  finally{ restoreSvgs(replaced); area.style.display='none'; area.style.position=''; area.style.left=''; area.style.top=''; area.style.zIndex=''; pages.forEach(p=>{ p.style.width=''; p.style.height=''; }); }
+}
+function capturePage(el){ return html2canvas(el,{scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, width:794, height:1123, windowWidth:794}); }
+async function savePlannerPDF(){
+  const {jsPDF}=window.jspdf; const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  await withPrintPagesVisible(async(pages)=>{
+    for(let i=0;i<pages.length;i++){ const c=await capturePage(pages[i]); const img=c.toDataURL('image/jpeg',0.92); if(i>0) pdf.addPage(); pdf.addImage(img,'JPEG',0,0,210,297); }
+  });
+  await shareOrDownload(pdf.output('blob'), fileBase()+'.pdf','application/pdf');
+}
+async function savePlannerImages(){
+  await withPrintPagesVisible(async(pages)=>{
+    const caps=[]; for(const p of pages) caps.push(await capturePage(p));
+    const gap=48; const w=Math.max(...caps.map(c=>c.width)); const h=caps.reduce((s,c)=>s+c.height,0)+gap*(caps.length-1);
+    const big=document.createElement('canvas'); big.width=w; big.height=h; const g=big.getContext('2d');
+    g.fillStyle='#eef7fa'; g.fillRect(0,0,w,h); let y=0;
+    for(const c of caps){ g.drawImage(c,(w-c.width)/2,y); y+=c.height+gap; }
+    const blob=await new Promise(res=>big.toBlob(res,'image/png'));
+    await shareOrDownload(blob, fileBase()+'.png','image/png');
+  });
+}
+async function runSave(kind){
+  const note=document.getElementById('modalNote');
+  const btns=document.querySelectorAll('.msave-btn');
+  if(typeof html2canvas==='undefined'){ note.textContent='⚠️ 인터넷 연결이 필요해요. "프린트하기"를 이용해 주세요.'; return; }
+  note.textContent='⏳ 만드는 중이에요... 잠시만 기다려 주세요!';
+  btns.forEach(b=>b.disabled=true);
+  try{
+    if(kind==='pdf') await savePlannerPDF(); else await savePlannerImages();
+    note.textContent='✅ 다 됐어요! 저장 위치를 확인해 주세요.';
+  }catch(e){ console.error(e); note.textContent='⚠️ 저장에 문제가 있어요. "프린트하기"를 이용해 주세요.'; }
+  finally{ btns.forEach(b=>b.disabled=false); }
+}
+
 /* ===== 저장 / 불러오기 ===== */
 function saveAll(){
   const V=id=>document.getElementById(id).value;
@@ -1245,8 +1359,13 @@ bindTextData('.gdata',goalData);
 document.getElementById('addBtn').onclick=addBlock;
 document.getElementById('actName').addEventListener('keydown',e=>{ if(e.key==='Enter') addBlock(); });
 document.getElementById('clearBtn').onclick=()=>{ if(confirm('모든 활동을 지울까요?')){ blocks=[]; update(); } };
-document.getElementById('printBtn').onclick=doPrint;
-document.getElementById('printAllBtn').onclick=doPrint;
+document.getElementById('printBtn').onclick=openSaveModal;
+document.getElementById('printAllBtn').onclick=openSaveModal;
+document.getElementById('modalClose').onclick=closeSaveModal;
+document.getElementById('saveModal').addEventListener('click',e=>{ if(e.target.id==='saveModal') closeSaveModal(); });
+document.getElementById('mPrint').onclick=()=>{ closeSaveModal(); doPrint(); };
+document.getElementById('mPdf').onclick=()=>runSave('pdf');
+document.getElementById('mImg').onclick=()=>runSave('img');
 document.getElementById('imgBtn').onclick=saveImage;
 document.getElementById('pdfBtn').onclick=savePDF;
 ['schoolName','childGrade','childClass','childNumber','childName','planTitle'].forEach(id=>
