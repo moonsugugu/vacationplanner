@@ -246,6 +246,18 @@
 
   .footer-tip{text-align:center; margin-top:28px; color:#a6bcc4; font-size:15px; line-height:1.5;}
 
+  /* ===== 인쇄 디자인 톤 고르기 ===== */
+  .theme-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  @media (max-width:560px){ .theme-grid{grid-template-columns:repeat(2,1fr);} }
+  .theme-card{cursor:pointer; border:3px solid var(--line); border-radius:16px; padding:12px 10px 10px; background:#fff; text-align:center; transition:transform .08s, border-color .12s, box-shadow .12s;}
+  .theme-card:hover{border-color:var(--blue);}
+  .theme-card:active{transform:scale(.97);}
+  .theme-card.sel{border-color:var(--coral-deep); box-shadow:0 0 0 3px rgba(255,122,102,.25);}
+  .theme-sw{display:flex; gap:4px; height:46px; margin-bottom:9px;}
+  .theme-sw span{flex:1; border-radius:9px; border:1px solid rgba(0,0,0,.05);}
+  .theme-name{font-family:var(--f-head); font-size:15px; color:var(--ink);}
+  .theme-card.sel .theme-name::after{content:" ✔"; color:var(--coral-deep);}
+
   /* ===== 저장 방법 선택 모달 ===== */
   .modal-overlay{position:fixed; inset:0; background:rgba(20,60,80,.45); z-index:50; display:flex; align-items:center; justify-content:center; padding:20px;}
   .modal-box{background:#fff; border-radius:24px; padding:28px 24px 22px; max-width:440px; width:100%; box-shadow:0 24px 60px -20px rgba(0,0,0,.4); position:relative; text-align:center; border:4px solid #fff;}
@@ -279,19 +291,39 @@
     .pweek{page-break-inside:avoid;}
   }
   #printArea{-webkit-print-color-adjust:exact; print-color-adjust:exact; color:var(--ink); font-family:var(--f-body);}
-  .sheet{position:relative; overflow:hidden; padding:15mm 12mm 34mm; box-sizing:border-box;}
-  .sheet-sky{background:
-    radial-gradient(circle at 84% 12%, rgba(255,241,194,.9) 0, transparent 24%),
-    radial-gradient(rgba(255,255,255,.5) 2px, transparent 2.5px) 6px 6px/30px 30px,
-    linear-gradient(180deg,#c9ecff 0%,#e8f8ff 55%,#fff4de 100%);}
-  .sheet-cream{padding-top:24mm; background:
-    radial-gradient(circle at 12% 22%, rgba(255,227,154,.7) 0, transparent 22%),
-    radial-gradient(rgba(255,255,255,.55) 2px, transparent 2.5px) 6px 6px/30px 30px,
-    linear-gradient(180deg,#fff1d6 0%,#ffeadb 55%,#ffe3c8 100%);}
-  .sheet-mint{padding-top:18mm; background:
-    radial-gradient(circle at 86% 12%, rgba(255,238,170,.75) 0, transparent 22%),
-    radial-gradient(rgba(255,255,255,.55) 2px, transparent 2.5px) 6px 6px/30px 30px,
-    linear-gradient(180deg,#d8f7ee 0%,#e9fbff 55%,#d0effa 100%);}
+  .sheet{position:relative; overflow:hidden; padding:15mm 12mm 34mm; box-sizing:border-box;
+    --pg-a:rgba(255,241,194,.85);
+    background:
+      radial-gradient(circle at 84% 12%, var(--pg-a) 0, transparent 24%),
+      radial-gradient(rgba(255,255,255,.5) 2px, transparent 2.5px) 6px 6px/30px 30px,
+      linear-gradient(180deg, var(--pg-top,#e8f8ff) 0%, var(--pg-mid,#f2fbff) 55%, var(--pg-bot,#fff4de) 100%);}
+  .sheet-sky{--pg-top:#c9ecff; --pg-mid:#e8f8ff; --pg-bot:#fff4de;}
+  .sheet-cream{padding-top:24mm; --pg-top:#fff1d6; --pg-mid:#ffeadb; --pg-bot:#ffe3c8;}
+  .sheet-mint{padding-top:18mm; --pg-top:#d8f7ee; --pg-mid:#e9fbff; --pg-bot:#d0effa;}
+  /* 인쇄 디자인 톤 6종 */
+  #printArea.t-peach .sheet{--pg-a:rgba(255,205,175,.8);}
+  #printArea.t-peach .sheet-sky{--pg-top:#ffd9e2;--pg-mid:#fff1f0;--pg-bot:#fff6e2;}
+  #printArea.t-peach .sheet-cream{--pg-top:#ffe9dd;--pg-mid:#fff4ec;--pg-bot:#ffe2d5;}
+  #printArea.t-peach .sheet-mint{--pg-top:#ffe3f0;--pg-mid:#fff0f7;--pg-bot:#ffd9e7;}
+  #printArea.t-lemon .sheet{--pg-a:rgba(255,244,160,.9);}
+  #printArea.t-lemon .sheet-sky{--pg-top:#fff3b8;--pg-mid:#fffbe2;--pg-bot:#eaffd9;}
+  #printArea.t-lemon .sheet-cream{--pg-top:#ffefc2;--pg-mid:#fff8dc;--pg-bot:#ffedb8;}
+  #printArea.t-lemon .sheet-mint{--pg-top:#f2ffc9;--pg-mid:#fbffe6;--pg-bot:#e5f9c0;}
+  #printArea.t-grape .sheet{--pg-a:rgba(255,214,240,.75);}
+  #printArea.t-grape .sheet-sky{--pg-top:#e6dcff;--pg-mid:#f4eeff;--pg-bot:#ffe9f6;}
+  #printArea.t-grape .sheet-cream{--pg-top:#eee2ff;--pg-mid:#f8f1ff;--pg-bot:#e5dbff;}
+  #printArea.t-grape .sheet-mint{--pg-top:#ded9ff;--pg-mid:#efeaff;--pg-bot:#d8e2ff;}
+  #printArea.t-forest .sheet{--pg-a:rgba(222,255,190,.85);}
+  #printArea.t-forest .sheet-sky{--pg-top:#d4f2d8;--pg-mid:#ebfaec;--pg-bot:#f7ffd9;}
+  #printArea.t-forest .sheet-cream{--pg-top:#dff5d8;--pg-mid:#f1fbe9;--pg-bot:#d8f0cf;}
+  #printArea.t-forest .sheet-mint{--pg-top:#ccefe0;--pg-mid:#e7f9f0;--pg-bot:#c9ecdb;}
+  #printArea.t-night .sheet{--pg-a:rgba(205,220,255,.85);}
+  #printArea.t-night .sheet-sky{--pg-top:#cfd8f7;--pg-mid:#e4eafb;--pg-bot:#dff3ff;}
+  #printArea.t-night .sheet-cream{--pg-top:#d8def5;--pg-mid:#eaeefb;--pg-bot:#cfd9f2;}
+  #printArea.t-night .sheet-mint{--pg-top:#c9d4f0;--pg-mid:#e1e9f8;--pg-bot:#cfe4f5;}
+  /* 1쪽 제목-시계 사이 장식띠 */
+  .deco-strip{text-align:center; margin:6px 0 0;}
+  .pinline{width:320px; height:40px; display:inline-block;}
   .sheet > *{position:relative; z-index:1;}
   .sheet .pdeco{position:absolute; z-index:0; pointer-events:none;}
   .bunting{top:0; left:0; width:100%; height:58px;}
@@ -312,7 +344,7 @@
     box-shadow:0 7px 0 rgba(200,70,50,.28), 0 14px 24px -10px rgba(200,70,50,.5); text-shadow:0 2px 0 rgba(0,0,0,.13);}
   .print-name{font-family:var(--f-head); color:#2f6475; font-size:19px; display:inline-block; margin:15px 0 4px;
     background:rgba(255,255,255,.92); border:2px solid #fff; border-radius:999px; padding:7px 22px; box-shadow:0 4px 0 rgba(0,0,0,.06);}
-  .clock-frame{background:#fff; border:7px solid #fff; border-radius:30px; padding:12px; margin:10px auto 0; max-width:558px;
+  .clock-frame{background:#fff; border:7px solid #fff; border-radius:30px; padding:12px; margin:8px auto 0; max-width:600px;
     box-shadow:0 14px 30px -12px rgba(0,0,0,.32);}
   #printClock{display:block; width:100%;}
   .clock-cap{text-align:center; font-family:var(--f-head); color:#3a6b7a; font-size:17px; margin:14px 0 0;}
@@ -402,15 +434,16 @@
 
     <!-- 탭 -->
     <div class="tabs">
-      <button class="tab active" data-tab="goal">🎯 목표 정하기</button>
+      <button class="tab active" data-tab="clock">🕐 하루 시간표</button>
+      <button class="tab" data-tab="goal">🎯 목표 정하기</button>
       <button class="tab" data-tab="bucket">🪣 버킷리스트</button>
-      <button class="tab" data-tab="clock">🕐 하루 시간표</button>
       <button class="tab" data-tab="habit">✅ 습관 달력</button>
+      <button class="tab" data-tab="design">🎨 인쇄 디자인</button>
       <button class="tab print-tab" id="printAllBtn">🖨️ 인쇄하기</button>
     </div>
 
     <!-- ========== 목표 ========== -->
-    <div class="tabpage active" id="tab-goal">
+    <div class="tabpage" id="tab-goal">
       <section class="card">
         <h2 class="title"><span class="step">STEP 1</span> 이번 방학, 나의 목표는? 🎯</h2>
         <div class="tip">
@@ -471,7 +504,7 @@
     </div>
 
     <!-- ========== 하루 시간표 (미리보기 좌측 / 입력 우측) ========== -->
-    <div class="tabpage" id="tab-clock">
+    <div class="tabpage active" id="tab-clock">
       <div class="clockgrid">
         <section class="card">
           <h2 class="title"><span class="step c3">STEP 3</span> 내 하루 시간표 🎨</h2>
@@ -550,6 +583,18 @@
         </div>
         <div style="text-align:center;"><span class="streak-badge" id="streakBadge">⭐ 방학 도장: 0개</span></div>
         <button class="btn ghost" id="habitReset" style="margin-top:16px">모든 도장 지우기 (습관 이름은 유지)</button>
+      </section>
+    </div>
+
+    <!-- ========== 5. 인쇄 디자인 톤 ========== -->
+    <div class="tabpage" id="tab-design">
+      <section class="card">
+        <h2 class="title"><span class="step">STEP 5</span> 인쇄 디자인 톤 고르기 🎨</h2>
+        <div class="tip">
+          <b>인쇄·PDF·사진에 들어갈 배경 색감</b>을 골라요. 고르면 바로 적용되고 자동으로 기억돼요!<br>
+          세 칸의 색은 각각 1쪽(시간표) · 2쪽(목표) · 3쪽(습관)의 분위기예요.
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
       </section>
     </div>
 
@@ -633,6 +678,35 @@
       </svg>
       <div class="hero-wrap"><span class="print-hero" id="pTitle">여름방학 생활계획표</span></div>
       <div class="name-wrap"><span class="print-name" id="pName"></span></div>
+      <div class="deco-strip"><svg class="pinline" viewBox="0 0 380 44">
+        <g transform="translate(24 22)">
+          <g stroke="#ffb62e" stroke-width="3" stroke-linecap="round">
+            <line x1="0" y1="-14" x2="0" y2="-19"/><line x1="0" y1="14" x2="0" y2="19"/>
+            <line x1="-14" y1="0" x2="-19" y2="0"/><line x1="14" y1="0" x2="19" y2="0"/>
+            <line x1="-10" y1="-10" x2="-13.5" y2="-13.5"/><line x1="10" y1="-10" x2="13.5" y2="-13.5"/>
+            <line x1="-10" y1="10" x2="-13.5" y2="13.5"/><line x1="10" y1="10" x2="13.5" y2="13.5"/>
+          </g>
+          <circle r="10" fill="#ffd45e" stroke="#ffb62e" stroke-width="3"/>
+        </g>
+        <path d="M52 24 Q60 14 68 24 T84 24 T100 24" stroke="#5bc6e0" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <g transform="translate(134 30)">
+          <path d="M-16 0 A16 16 0 0 1 16 0 Z" fill="#3cab5a"/>
+          <path d="M-12.5 0 A12.5 12.5 0 0 1 12.5 0 Z" fill="#ff6b6b"/>
+          <circle cx="-4" cy="-5" r="1.6" fill="#35302c"/><circle cx="4.5" cy="-4" r="1.6" fill="#35302c"/>
+        </g>
+        <g transform="translate(176 22)">
+          <circle r="9" fill="none" stroke="#ffd45e" stroke-width="6"/>
+          <circle r="9" fill="none" stroke="#ff8577" stroke-width="6" stroke-dasharray="7.1 7.1"/>
+        </g>
+        <polygon transform="translate(218 23) scale(.85)" points="0,-12 2.8,-3.9 11.4,-3.7 4.6,1.5 7.1,9.7 0,4.8 -7.1,9.7 -4.6,1.5 -11.4,-3.7 -2.8,-3.9" fill="#ffc24b" stroke="#eaa11f" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M248 24 Q256 14 264 24 T280 24 T296 24" stroke="#5bc6e0" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <g transform="translate(330 21)">
+          <rect x="-8" y="-15" width="16" height="24" rx="8" fill="#ff8fb1"/>
+          <rect x="-8" y="-15" width="16" height="12" rx="8" fill="#ffb3c9"/>
+          <rect x="-2.5" y="9" width="5" height="9" rx="2.5" fill="#d9a066"/>
+        </g>
+        <path transform="translate(360 24)" d="M-8 0 Q-4 -8 0 0 Q4 -8 8 0" stroke="#7fa8b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg></div>
       <div class="clock-frame"><img id="printClock" alt="하루 시간표" /></div>
       <p class="clock-cap">🕐 동그란 하루 시계에 나의 방학 하루를 담았어요!</p>
       <div class="p-footer">🌊 방학플래너 · made by 문수네집 &nbsp;|&nbsp; 1 / 3</div>
@@ -1139,7 +1213,12 @@ function goalBlock(label,w,y,h,cls){
 }
 function buildPrintArea(){
   draw(true);                                  // ★ 제목 없이 시계만 그림 (중복 방지)
-  document.getElementById('printClock').src=canvas.toDataURL('image/png');
+  // 제목이 빠진 캔버스 위쪽 빈공간을 잘라내 시계가 꽉 차게
+  const CROP_Y=215;
+  const cropC=document.createElement('canvas');
+  cropC.width=canvas.width; cropC.height=canvas.height-CROP_Y;
+  cropC.getContext('2d').drawImage(canvas,0,CROP_Y,canvas.width,canvas.height-CROP_Y,0,0,canvas.width,canvas.height-CROP_Y);
+  document.getElementById('printClock').src=cropC.toDataURL('image/png');
   draw();                                       // 화면용 복구
   document.getElementById('pTitle').textContent=getVal('planTitle')||'여름방학 생활계획표';
   document.getElementById('pName').textContent=personLine();
@@ -1222,7 +1301,7 @@ function openSaveModal(){ document.getElementById('modalNote').textContent=''; d
 function closeSaveModal(){ document.getElementById('saveModal').style.display='none'; }
 // html2canvas가 복잡한 SVG transform을 잘 못 그려서, 캡처 직전 SVG 장식을 PNG로 바꿔치기
 async function rasterizeSvgsIn(root){
-  const svgs=[...root.querySelectorAll('svg.pdeco')];
+  const svgs=[...root.querySelectorAll('svg.pdeco, svg.pinline')];
   const replaced=[];
   for(const svg of svgs){
     const w=svg.clientWidth, h=svg.clientHeight;
@@ -1264,12 +1343,23 @@ async function withPrintPagesVisible(fn){
   finally{ restoreSvgs(replaced); area.style.display='none'; area.style.position=''; area.style.left=''; area.style.top=''; area.style.zIndex=''; pages.forEach(p=>{ p.style.width=''; p.style.height=''; }); }
 }
 function capturePage(el){ return html2canvas(el,{scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, width:794, height:1123, windowWidth:794}); }
+// 윈도우 파일명에 못 쓰는 문자 제거
+function safeName(s){ return String(s).replace(/[\\/:*?"<>|]+/g,'').trim() || '방학플래너'; }
+// 파일피커·공유를 거치지 않는 확실한 다운로드 (다운로드 폴더로 바로 저장)
+function forceDownload(blob, filename, mime){
+  const typed = mime ? new Blob([blob], {type:mime}) : blob;
+  const url=URL.createObjectURL(typed);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename; a.rel='noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
 async function savePlannerPDF(){
   const {jsPDF}=window.jspdf; const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   await withPrintPagesVisible(async(pages)=>{
     for(let i=0;i<pages.length;i++){ const c=await capturePage(pages[i]); const img=c.toDataURL('image/jpeg',0.92); if(i>0) pdf.addPage(); pdf.addImage(img,'JPEG',0,0,210,297); }
   });
-  await shareOrDownload(pdf.output('blob'), fileBase()+'.pdf','application/pdf');
+  forceDownload(pdf.output('blob'), safeName(fileBase())+'.pdf', 'application/pdf');
 }
 async function savePlannerImages(){
   await withPrintPagesVisible(async(pages)=>{
@@ -1279,7 +1369,7 @@ async function savePlannerImages(){
     g.fillStyle='#eef7fa'; g.fillRect(0,0,w,h); let y=0;
     for(const c of caps){ g.drawImage(c,(w-c.width)/2,y); y+=c.height+gap; }
     const blob=await new Promise(res=>big.toBlob(res,'image/png'));
-    await shareOrDownload(blob, fileBase()+'.png','image/png');
+    forceDownload(blob, safeName(fileBase())+'.png', 'image/png');
   });
 }
 async function runSave(kind){
@@ -1300,7 +1390,7 @@ function saveAll(){
   const V=id=>document.getElementById(id).value;
   const data={ schoolName:V('schoolName'), childGrade:V('childGrade'), childClass:V('childClass'), childNumber:V('childNumber'),
     childName:V('childName'), planTitle:V('planTitle'), startDate:V('startDate'), endDate:V('endDate'),
-    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek };
+    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme };
   try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){}
 }
 function loadAll(){
@@ -1317,6 +1407,7 @@ function loadAll(){
   blocks=Array.isArray(data.blocks)?data.blocks:[]; nextId=data.nextId||(blocks.length+1);
   bucket=Array.isArray(data.bucket)?data.bucket:[]; goalData=data.goal||{};
   weeksCount=data.weeksCount||3; currentWeek=data.currentWeek||0;
+  printTheme=data.printTheme||'sea';
   habits=(Array.isArray(data.habits)?data.habits:[]).map(h=>{
     if(Array.isArray(h.weeks)) return {name:h.name||'',weeks:h.weeks};
     if(Array.isArray(h.days)) return {name:h.name||'',weeks:[h.days]};   // 구버전 마이그레이션
@@ -1350,6 +1441,32 @@ function loadSample(){
   habits.forEach(ensureWeeks);
 }
 
+/* ===== 인쇄 디자인 톤 (6종) ===== */
+const PRINT_THEMES=[
+  {id:'sea',    name:'🌊 시원한 바다', c:['#c9ecff','#ffe9c8','#d8f7ee']},
+  {id:'peach',  name:'🍑 복숭아 핑크', c:['#ffd9e2','#ffe9dd','#ffe3f0']},
+  {id:'lemon',  name:'🍋 상큼 레몬',   c:['#fff3b8','#ffefc2','#f2ffc9']},
+  {id:'grape',  name:'🍇 포도 보라',   c:['#e6dcff','#eee2ff','#ded9ff']},
+  {id:'forest', name:'🌿 숲속 초록',   c:['#d4f2d8','#dff5d8','#ccefe0']},
+  {id:'night',  name:'🌙 밤하늘 블루', c:['#cfd8f7','#d8def5','#c9d4f0']},
+];
+let printTheme='sea';
+function applyPrintTheme(){
+  document.getElementById('printArea').className = (printTheme==='sea') ? '' : 't-'+printTheme;
+  renderThemeGrid();
+}
+function renderThemeGrid(){
+  const g=document.getElementById('themeGrid'); if(!g) return;
+  g.innerHTML='';
+  PRINT_THEMES.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='theme-card'+(printTheme===t.id?' sel':'');
+    d.innerHTML=`<div class="theme-sw">${t.c.map(c=>`<span style="background:${c}"></span>`).join('')}</div><div class="theme-name">${t.name}</div>`;
+    d.onclick=()=>{ printTheme=t.id; applyPrintTheme(); saveAll(); };
+    g.appendChild(d);
+  });
+}
+
 /* ===== 시작 ===== */
 buildTimeOptions(); buildPresets(); buildSwatches(); buildBucketIdeas(); setColor('#35bcd8');
 const hadData=loadAll(); if(!hadData) loadSample();
@@ -1373,7 +1490,7 @@ document.getElementById('pdfBtn').onclick=savePDF;
 document.getElementById('actColor').addEventListener('input',e=>document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===e.target.value)));
 ['startDate','endDate'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ recomputeWeeksFromDates(); renderHabits(); saveAll(); }));
 
-renderList(); renderBucket(); renderHabits(); draw();
+renderList(); renderBucket(); renderHabits(); draw(); applyPrintTheme();
 
 if(document.fonts&&document.fonts.ready){
   Promise.all([document.fonts.load("64px 'Black Han Sans'"),document.fonts.load("30px 'Do Hyeon'"),document.fonts.load("26px 'Gaegu'")]).catch(()=>{});
