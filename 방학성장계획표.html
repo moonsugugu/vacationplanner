@@ -292,32 +292,32 @@
   }
   #printArea{-webkit-print-color-adjust:exact; print-color-adjust:exact; color:var(--ink); font-family:var(--f-body);}
   .sheet{position:relative; overflow:hidden; padding:15mm 12mm 34mm; box-sizing:border-box;
-    --pg-a:rgba(255,241,194,.85);
+    --pg-a:rgba(255,241,194,.85); --pg-a0:rgba(255,241,194,0);
     background:
-      radial-gradient(circle at 84% 12%, var(--pg-a) 0, transparent 24%),
-      radial-gradient(rgba(255,255,255,.5) 2px, transparent 2.5px) 6px 6px/30px 30px,
+      radial-gradient(circle at 84% 12%, var(--pg-a) 0, var(--pg-a0) 24%),
+      radial-gradient(rgba(255,255,255,.5) 2px, rgba(255,255,255,0) 2.5px) 6px 6px/30px 30px,
       linear-gradient(180deg, var(--pg-top,#e8f8ff) 0%, var(--pg-mid,#f2fbff) 55%, var(--pg-bot,#fff4de) 100%);}
   .sheet-sky{--pg-top:#c9ecff; --pg-mid:#e8f8ff; --pg-bot:#fff4de;}
   .sheet-cream{padding-top:24mm; --pg-top:#fff1d6; --pg-mid:#ffeadb; --pg-bot:#ffe3c8;}
   .sheet-mint{padding-top:18mm; --pg-top:#d8f7ee; --pg-mid:#e9fbff; --pg-bot:#d0effa;}
   /* 인쇄 디자인 톤 6종 */
-  #printArea.t-peach .sheet{--pg-a:rgba(255,205,175,.8);}
+  #printArea.t-peach .sheet{--pg-a:rgba(255,205,175,.8); --pg-a0:rgba(255,205,175,0);}
   #printArea.t-peach .sheet-sky{--pg-top:#ffd9e2;--pg-mid:#fff1f0;--pg-bot:#fff6e2;}
   #printArea.t-peach .sheet-cream{--pg-top:#ffe9dd;--pg-mid:#fff4ec;--pg-bot:#ffe2d5;}
   #printArea.t-peach .sheet-mint{--pg-top:#ffe3f0;--pg-mid:#fff0f7;--pg-bot:#ffd9e7;}
-  #printArea.t-lemon .sheet{--pg-a:rgba(255,244,160,.9);}
+  #printArea.t-lemon .sheet{--pg-a:rgba(255,244,160,.9); --pg-a0:rgba(255,244,160,0);}
   #printArea.t-lemon .sheet-sky{--pg-top:#fff3b8;--pg-mid:#fffbe2;--pg-bot:#eaffd9;}
   #printArea.t-lemon .sheet-cream{--pg-top:#ffefc2;--pg-mid:#fff8dc;--pg-bot:#ffedb8;}
   #printArea.t-lemon .sheet-mint{--pg-top:#f2ffc9;--pg-mid:#fbffe6;--pg-bot:#e5f9c0;}
-  #printArea.t-grape .sheet{--pg-a:rgba(255,214,240,.75);}
+  #printArea.t-grape .sheet{--pg-a:rgba(255,214,240,.75); --pg-a0:rgba(255,214,240,0);}
   #printArea.t-grape .sheet-sky{--pg-top:#e6dcff;--pg-mid:#f4eeff;--pg-bot:#ffe9f6;}
   #printArea.t-grape .sheet-cream{--pg-top:#eee2ff;--pg-mid:#f8f1ff;--pg-bot:#e5dbff;}
   #printArea.t-grape .sheet-mint{--pg-top:#ded9ff;--pg-mid:#efeaff;--pg-bot:#d8e2ff;}
-  #printArea.t-forest .sheet{--pg-a:rgba(222,255,190,.85);}
+  #printArea.t-forest .sheet{--pg-a:rgba(222,255,190,.85); --pg-a0:rgba(222,255,190,0);}
   #printArea.t-forest .sheet-sky{--pg-top:#d4f2d8;--pg-mid:#ebfaec;--pg-bot:#f7ffd9;}
   #printArea.t-forest .sheet-cream{--pg-top:#dff5d8;--pg-mid:#f1fbe9;--pg-bot:#d8f0cf;}
   #printArea.t-forest .sheet-mint{--pg-top:#ccefe0;--pg-mid:#e7f9f0;--pg-bot:#c9ecdb;}
-  #printArea.t-night .sheet{--pg-a:rgba(205,220,255,.85);}
+  #printArea.t-night .sheet{--pg-a:rgba(205,220,255,.85); --pg-a0:rgba(205,220,255,0);}
   #printArea.t-night .sheet-sky{--pg-top:#cfd8f7;--pg-mid:#e4eafb;--pg-bot:#dff3ff;}
   #printArea.t-night .sheet-cream{--pg-top:#d8def5;--pg-mid:#eaeefb;--pg-bot:#cfd9f2;}
   #printArea.t-night .sheet-mint{--pg-top:#c9d4f0;--pg-mid:#e1e9f8;--pg-bot:#cfe4f5;}
