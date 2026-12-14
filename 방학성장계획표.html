@@ -246,8 +246,23 @@
   .footer-tip{text-align:center; margin-top:28px; color:#a6bcc4; font-size:15px; line-height:1.5;}
 
   /* ===== 인쇄 디자인 톤 고르기 ===== */
-  .theme-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:12px;}
-  @media (max-width:560px){ .theme-grid{grid-template-columns:repeat(2,1fr);} }
+  .design-options{display:grid;grid-template-columns:2fr 3fr;gap:24px;}
+  .design-options h3{font:21px var(--f-head);margin:12px 0;}
+  .design-options>div{min-width:0;}
+  .theme-grid,#pictures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  #pictures{grid-template-columns:repeat(5,minmax(0,1fr));}
+  #pictures svg{display:block;width:100%;background:linear-gradient(#e0f6ff,#fff0d8);border-radius:9px;margin-bottom:6px;}
+  .winter #pictures svg{background:linear-gradient(#d7e9ff,#ecedff);}
+  .design-options .theme-card{padding:6px;min-width:0;}
+  .design-options .styles{gap:4px;margin:0 0 10px;}
+  .design-options .styles button{padding:6px 9px;font-size:15px;}
+  .design-options .theme-name{font-size:14px;}
+  .scene-top{top:0;left:0;width:100%;height:142px;}
+  .illustrated .p-footer{color:#355872;text-shadow:none;}
+  @media(max-width:960px){.design-options{grid-template-columns:1fr;gap:8px;}}
+  @media(max-width:550px){#pictures{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .design-options .theme-name{font-size:13px;}
+    .design-options .theme-card{padding:4px;}}
   .theme-card{cursor:pointer; border:3px solid var(--line); border-radius:16px; padding:12px 10px 10px; background:#fff; text-align:center; transition:transform .08s, border-color .12s, box-shadow .12s;}
   .theme-card:hover{border-color:var(--blue);}
   .theme-card:active{transform:scale(.97);}
@@ -593,13 +608,18 @@
     <!-- ========== 5. 인쇄 디자인 톤 ========== -->
     <div class="tabpage" id="tab-design">
       <section class="card">
-        <h2 class="title"><span class="step">STEP 5</span> 인쇄 디자인 톤 고르기 🎨</h2>
-        <div class="tip">
-          <b>스타일 5개와 색상 6개로 만든 30가지 조합 중 하나</b>를 골라요. 고르면 바로 적용되고 자동으로 기억돼요!<br>
-          세 칸의 색은 각각 1쪽(시간표) · 2쪽(목표) · 3쪽(습관)의 분위기예요.
+        <h2 class="title"><span class="step">STEP 5</span> 인쇄 디자인 고르기 🎨</h2>
+        <div class="design-options">
+          <div>
+            <h3>배경 색상</h3>
+            <div class="styles" id="styles" role="group" aria-label="색감"></div>
+            <div class="theme-grid" id="themeGrid" role="group" aria-label="색상"></div>
+          </div>
+          <div>
+            <h3>그림 스타일</h3>
+            <div id="pictures" role="group" aria-label="그림 스타일"></div>
+          </div>
         </div>
-        <div class="styles" id="styles" role="group" aria-label="인쇄 스타일"></div>
-        <div class="theme-grid" id="themeGrid"></div>
         <h3 id="previewTitle" aria-live="polite"></h3>
         <div id="preview" aria-labelledby="previewTitle"></div>
       </section>
@@ -1402,13 +1422,17 @@ function saveAll(){
   const V=id=>document.getElementById(id).value;
   const data={ schoolName:V('schoolName'), childGrade:V('childGrade'), childClass:V('childClass'), childNumber:V('childNumber'),
     childName:V('childName'), planTitle:V('planTitle'), startDate:V('startDate'), endDate:V('endDate'),
-    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme, printStyle, summer };
+    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme, printStyle, summer, pictureChoice };
   try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){}
 }
 function loadAll(){
   let data=null; try{ data=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
   if(!data) return false;
   summer=data.summer===true;
+  for(const key of Object.keys(pictureChoice)){
+    const value=data.pictureChoice?.[key];
+    if(Number.isInteger(value) && value>=0 && value<10) pictureChoice[key]=value;
+  }
   document.getElementById('schoolName').value=data.schoolName||'';
   document.getElementById('childGrade').value=data.childGrade||'';
   document.getElementById('childClass').value=data.childClass||'';
@@ -1540,13 +1564,112 @@ const sheets=[...printArea.querySelectorAll('.sheet')];
 const summerArt=sheets.map(sheet=>[...sheet.querySelectorAll('.pdeco')]);
 const strip=printArea.querySelector('.deco-strip');
 const summerStrip=strip.innerHTML;
+// Pieces use a shared 100 × 100 drawing space for the picker and A4 pages.
+function illustrations(accent){
+  const dark='#294565', rose='#fa6879', gold='#ffbe40', mint='#39ae98';
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const shape=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+  const line=(d,c,w=4)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const box=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const smile=dot(36,51,3,dark)+dot(64,51,3,dark)+line('M44 57Q50 64 56 57',dark,3)+dot(27,58,4,'#ff9e98')+dot(73,58,4,'#ff9e98');
+  const star=shape('M50 4L64 34 98 38 73 61 79 94 50 77 21 94 27 61 2 38 36 34Z',gold);
+  const heart=shape('M50 90Q-13 47 13 21Q32 4 50 27Q68 4 87 21Q113 47 50 90',rose);
+  const tree=box(44,73,12,23,3,'#996348')+shape('M50 3L19 48H32L8 82H92L68 48H81Z',mint)+line('M28 42L42 36 55 43 70 36','white',6)+dot(40,64,5,rose)+dot(65,71,5,gold);
+  const candy=line('M36 91V29C36 4 72 4 72 31','white',19)+line('M36 82L36 76M36 59V53M36 36V30M49 13L54 13M71 27L72 31',rose,18);
+  const cloud=box(7,45,86,30,15,'white')+dot(38,42,20,'white')+dot(64,47,15,'white');
+  const sun=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30} 50 50)">${line('M50 4V10',gold,6)}</g>`).join('')+dot(50,50,32,gold)+smile;
+  const leaf=shape('M10 85Q2 5 89 8Q94 90 10 85',mint)+line('M8 90L70 30M45 55H69M29 70V43','#187677');
+  const flower=Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45} 50 50)">${dot(50,20,15,gold)}</g>`).join('')+dot(50,50,24,'#a45139')+dot(43,42,5,'#cb7851');
+  const fish=shape('M68 50L98 25V75Z',rose)+box(4,22,74,56,28,'#ff9350')+line('M37 29V71M55 31V69','white',9)+dot(20,48,5,dark);
+  const boat=shape('M4 69H96L76 91H24Z',accent)+shape('M46 7V63H7Z','white')+shape('M53 18L92 63H53Z',rose)+line('M49 7V69',dark,3);
+  const lighthouse=shape('M31 92L40 28H60L69 92Z','white')+
+    shape('M37 46H63L65 59H35ZM33 76H67L69 92H31Z',rose)+
+    box(35,15,30,20,2,dark)+box(41,18,18,14,1,gold)+
+    shape('M27 15L50 2L73 15Z',rose)+line('M29 36H71M20 93H80',dark,5)+
+    line('M12 26H25M75 26H88',gold);
+  const flake=snowflake(50,50,2,accent);
+  const mitten=box(23,5,54,77,26,rose)+line('M69 62L88 40',rose,19)+box(20,75,58,19,7,'white')+snowflake(50,42,1,'white');
+  const moon=shape('M71 8A45 45 0 1 0 94 68A40 40 0 0 1 71 8',gold);
+  const snowman=dot(50,68,31,'white')+dot(50,29,24,'white')+dot(41,30,3,dark)+dot(59,30,3,dark)+shape('M46 34L67 38L46 40',gold)+line('M29 48Q50 57 71 48M66 52L71 70',accent,9)+box(28,4,44,16,8,accent)+box(23,15,54,7,3,rose)+dot(49,67,3,dark)+dot(49,80,3,dark);
+  const penguin=dot(33,87,11,gold)+dot(67,87,11,gold)+box(12,4,76,84,36,dark)+box(23,22,54,62,26,'white')+dot(38,40,4,dark)+dot(62,40,4,dark)+shape('M41 49H59L50 57Z',gold)+line('M19 62Q50 74 81 62M70 67L77 85',rose,10);
+  const bear=dot(22,25,17,'white')+dot(78,25,17,'white')+dot(22,25,10,'#ffc0ba')+dot(78,25,10,'#ffc0ba')+box(10,18,80,70,33,'white')+smile+dot(50,56,5,dark)+line('M22 84Q50 98 78 84',accent,11);
+  const mug=line('M72 42C103 31 103 77 70 69',accent,9)+box(9,31,70,62,17,accent)+box(11,30,66,12,6,'#81472e')+dot(29,33,8,'white')+dot(49,31,7,'white')+line('M31 19Q22 15 31 6M53 18Q44 14 53 5','white',5)+place(heart,44,64,.35);
+  const house=box(15,40,70,52,4,'#c57450')+box(64,12,14,33,2,'#aa5141')+shape('M4 49L50 8L96 49Z',rose)+line('M5 48L50 8 95 48','white',10)+box(25,58,19,34,4,dark)+box(55,56,20,20,3,gold)+line('M65 56V76M55 66H75','white',3);
+  const gift=box(12,35,76,58,6,rose)+box(7,29,86,20,4,accent)+box(43,29,14,64,1,gold)+line('M50 29C4 26 24 -13 50 29C96 26 76 -13 50 29',gold,7);
+  const bunny=box(20,2,23,52,12,'white')+box(57,2,23,52,12,'white')+line('M32 14V33M68 14V33','#ffb5bd',8)+box(10,31,80,59,29,'white')+smile+line('M21 83Q50 98 79 83',mint,9);
+  const cookie=dot(50,50,44,'#b96d3a')+dot(50,50,39,'#efab68')+dot(30,31,6,'#723e31')+dot(64,22,5,'#723e31')+dot(78,65,6,'#723e31')+dot(42,78,5,'#723e31')+smile;
+  const whale=shape('M65 51Q72 12 96 16Q98 36 80 40Q99 42 98 60L76 60Q70 96 18 81Q-9 49 16 31Q50 12 65 51',accent)+dot(23,51,4,'white')+line('M11 67Q25 78 40 68','white',4)+line('M33 17Q32 5 22 7M40 17Q44 7 52 9','#55c3ee',5);
+  const melon=shape('M4 29H96A46 46 0 0 1 4 29',mint)+shape('M10 29H90A40 40 0 0 1 10 29','white')+shape('M14 29H86A36 36 0 0 1 14 29',rose)+dot(31,40,3,dark)+dot(50,51,3,dark)+dot(69,40,3,dark);
+  const tent=shape('M5 86L45 9H55L95 86Z',gold)+shape('M29 86L50 42L71 86Z',accent)+line('M41 5L93 88M59 5L7 88','#ba7040',5);
+  const cone=shape('M24 48L50 98L76 48Z','#d88d45')+line('M36 63H64M42 76H58',gold)+dot(50,36,30,'#ff96b6')+box(15,43,70,15,7,'#ff96b6')+dot(52,9,8,rose)+smile;
+  const crab=line('M30 63L12 51M70 63L88 51M30 72L14 84M70 72L86 84',rose,7)+dot(14,37,13,rose)+dot(86,37,13,rose)+box(18,37,64,42,20,rose)+smile;
+  const frog=dot(27,31,19,mint)+dot(73,31,19,mint)+box(9,30,82,55,27,mint)+dot(27,30,12,'white')+dot(73,30,12,'white')+dot(27,30,6,dark)+dot(73,30,6,dark)+line('M37 57Q50 70 63 57',dark);
+  const umbrella=line('M50 16V80Q50 98 32 87',dark,6)+shape('M3 54Q10 -22 97 54Q73 44 63 57Q51 46 37 57Q20 46 3 54',rose)+shape('M33 54Q50 -18 67 54Q50 44 33 54',gold);
+  const pineapple=shape('M49 50L15 9L39 19L50 1L62 21L86 8Z',mint)+box(20,28,60,67,28,gold)+smile+line('M35 72L42 78L49 72L56 78L63 72','#d88d45');
+  return summer ? [
+    ['바닷가',boat,sun,cloud],['고래 여행',whale,fish,star],['수박 소풍',melon,sun,leaf],
+    ['별빛 캠핑',tent,moon,star],['아이스크림',cone,heart,star],['꽃게 친구',crab,fish,boat],
+    ['해바라기',flower,leaf,sun],['개구리와 비',frog,umbrella,cloud],['열대 과일',pineapple,melon,leaf],
+    ['등대 섬',lighthouse,boat,cloud]
+  ] : [
+    ['눈사람 숲',snowman,tree,flake],['펭귄 마을',penguin,flake,fish],['북극곰',bear,mitten,flake],
+    ['달빛 설원',moon,star,tree],['핫초코',mug,cookie,heart],['눈 덮인 집',house,tree,flake],
+    ['선물 상자',gift,candy,star],['눈토끼',bunny,heart,mitten],['겨울 간식',cookie,candy,mug],
+    ['털장갑',mitten,tree,heart]
+  ];
+}
+function place(art,x,y,scale){
+  return `<g transform="translate(${x} ${y}) scale(${scale}) translate(-50 -50)">${art}</g>`;
+}
+const pictureChoice={winter:0,summer:0};
+const seasonKey=()=>summer?'summer':'winter';
+function sceneArt([,hero,friend,motif],page){
+  const floor=summer?['#a6e5f5','#b5e6ee','#ffe7b8','#b3dece','#ffe0e9','#ffebbf','#d8efbe','#b0e6dd','#d3edb4','#9cdff8'][pictureChoice.summer]:'#fff';
+  const trim=Array.from({length:11},(_,i)=>place(i%3===1?friend:motif,50+i*70,20+(i%2)*8,i%3===1?.36:.23)).join('');
+  const reverse=page===1;
+  return `<svg class="pdeco scene-top" viewBox="0 0 800 142">
+    ${trim}${place(reverse?friend:hero,88,91,.93)}${place(reverse?hero:friend,712,89,.84)}
+    </svg>
+    <svg class="pdeco shore" viewBox="0 0 800 150" preserveAspectRatio="none">
+    <path fill="${floor}" d="M0 74Q90 40 200 84T400 85T600 80T800 70V150H0Z"/>
+    <path fill="#fff" opacity=".55" d="M0 119Q100 90 200 110T400 113T600 114T800 113V150H0Z"/>
+    ${place(hero,reverse?697:98,77,1.26)}${place(friend,reverse?99:702,83,1.05)}
+    ${place(motif,188,90,.52)}${place(motif,606,83,.61)}
+    ${place(friend,23,113,.35)}${place(hero,777,115,.35)}
+    </svg>`;
+}
+function renderPictures(pictures,selected){
+  const grid=document.getElementById('pictures');
+  grid.replaceChildren();
+  pictures.forEach(([name,hero,friend],i)=>{
+    const button=document.createElement('button');
+    button.className='theme-card'+(selected===i?' sel':'');
+    button.setAttribute('aria-pressed',String(selected===i));
+    button.innerHTML=`<svg aria-hidden="true" viewBox="0 0 126 80">
+      <path fill="white" opacity=".72" d="M0 65Q25 51 60 65T126 59V80H0Z"/>
+      ${place(friend,96,44,.49)}${place(hero,46,40,.76)}</svg>
+      <div class="theme-name">${name}</div>`;
+    button.onclick=()=>{
+      pictureChoice[seasonKey()]=i;
+      applyPrintTheme();
+      saveAll();
+      grid.children[i].focus({preventScroll:true});
+    };
+    grid.append(button);
+  });
+}
 function applyPrintTheme(){
   const theme=PRINT_THEMES.find(t=>t.id===printTheme);
   const accent=blend(theme.accent,['#ffffff','#c85c9a','#4866cb','#162c57','#c44732'][printStyle],printStyle ? .36 : 0);
   printArea.className=printStyle ? 'styled '+['','cotton','aurora','crayon','sunset'][printStyle] : '';
+  const pictures=illustrations(accent);
+  const selected=pictureChoice[seasonKey()];
+  const picture=pictures[selected];
+  printArea.classList.toggle('illustrated',selected!==0);
   sheets.forEach((sheet,i)=>{
     sheet.querySelectorAll('.pdeco').forEach(el=>el.remove());
-    if(summer) sheet.prepend(...summerArt[i]);
+    if(selected) sheet.insertAdjacentHTML('afterbegin',sceneArt(picture,i));
+    else if(summer) sheet.prepend(...summerArt[i]);
     else sheet.insertAdjacentHTML('afterbegin',winterArt(i,accent));
     const colors=palette(theme,i);
     ['top','mid','bot'].forEach((key,j)=>sheet.style.setProperty('--pg-'+key,colors[j]));
@@ -1554,10 +1677,15 @@ function applyPrintTheme(){
     sheet.style.setProperty('--deep',blend(accent,'#19274b',.32));
     sheet.querySelector('.p-footer').textContent=(summer?'🌊':'❄️')+' 방학플래너 · made by 문수네집  |  '+(i+1)+' / 3';
   });
-  strip.innerHTML=summer?summerStrip:`<svg class="pinline" viewBox="0 0 380 44">
+  if(selected){
+    strip.innerHTML=`<svg class="pinline" viewBox="0 0 380 44">
+      ${[3,2,1,2,3].map((part,i)=>place(picture[part],80+i*55,22,i===2 ? .43 : .33)).join('')}
+    </svg>`;
+  }else strip.innerHTML=summer?summerStrip:`<svg class="pinline" viewBox="0 0 380 44">
     <path stroke="white" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" d="M14 22H366"/>
     ${[90,140,190,240,290].map((x,i)=>snowflake(x,22,i===2?.9:.52,i%2?'#ef7d93':accent)).join('')}
   </svg>`;
+  renderPictures(pictures,selected);
   renderThemeGrid();
   refreshPreview();
 }
@@ -1617,7 +1745,7 @@ const fitPreview=new ResizeObserver(entries=>{
 function refreshPreview(){
   if(!document.getElementById('tab-design').classList.contains('active')) return;
   buildPrintArea();
-  document.getElementById('previewTitle').textContent='인쇄 미리보기 · '+STYLES[printStyle]+' · '+document.querySelector('.sel .theme-name').textContent;
+  document.getElementById('previewTitle').textContent='인쇄 미리보기 · '+STYLES[printStyle]+' · '+document.querySelector('#themeGrid .sel .theme-name').textContent+' · '+document.querySelector('#pictures .sel .theme-name').textContent;
   preview.className=printArea.className;
   fitPreview.disconnect();
   preview.replaceChildren();
