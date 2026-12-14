@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>선생님 제출함 · 방학플래너</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:28px 16px;max-width:950px;background:#edf5ff;color:#223955;font:16px/1.6 'Malgun Gothic',sans-serif;word-break:keep-all}
+header,nav,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a{color:#30569b;text-decoration:none}
+section,article{background:white;padding:clamp(16px,3vw,30px);border-radius:20px;box-shadow:0 6px 20px #35649b12;margin:16px 0}
+h1{font-size:28px;margin:14px 0}h2{font-size:20px;margin:0 0 10px}
+button,.action,input,select{font:inherit;border:1px solid #cedcf1;background:white;color:#315287;padding:9px 14px;border-radius:12px}
+button,.action{cursor:pointer;font-weight:bold;font-size:15px}
+button:hover,.action:hover{border-color:#355eb4}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:#365fa9;color:white;border-color:transparent}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label,small,footer{font-size:14px;color:#516982}
+input,select{display:block;width:100%;min-width:0;margin-top:4px}
+form .row{grid-column:1/-1}
+article{display:flex;align-items:center;gap:20px}
+article img{width:180px;display:block;max-width:100%}
+article p{margin:4px 0 14px}
+#notice{color:#ad3548;font-weight:bold;position:sticky;top:0;background:#fff1eb;z-index:2;padding:10px;border-radius:12px}
+#notice:empty,[hidden]{display:none}
+#login{padding:40px 24px;text-align:center}
+#login .action{display:inline-block;margin:16px}
+@media(max-width:650px){form{grid-template-columns:repeat(2,minmax(0,1fr))}article{flex-direction:column}article img{width:220px}nav{justify-content:start}}
+</style>
+<header><a href="/">← 방학플래너</a><nav id="account" hidden><button id="refresh">새로고침</button><button id="logout">로그아웃</button></nav></header>
+<h1>선생님 제출함</h1>
+<p role="status" id="notice">제출함을 확인하고 있어요.</p>
+<section id="login" hidden>
+  <h2>학급 QR 하나로 계획표를 모으세요</h2>
+  <p>학생은 로그인 없이 QR로 입장해요. 제출한 계획표 3쪽은 선생님 Google 드라이브에 PDF 한 파일로 저장돼요.</p>
+  <a class="action primary" href="/api/classroom?action=login">Google로 시작하기</a>
+  <p><small>방학플래너에서 만든 폴더와 파일을 관리할 권한을 요청합니다.<br>학교 계정에서 연결이 제한되면 관리자에게 문의하세요.</small></p>
+</section>
+<main hidden id="dashboard">
+<section>
+<h2>학급 QR 만들기</h2>
+<form id="create">
+<label>학교<input name="school" maxlength="45" placeholder="문수초등학교" required></label>
+<label>학년<input name="grade" type="number" min="1" max="9" required></label>
+<label>반<input name="group" type="number" min="1" max="99" required></label>
+<label>방학<select name="season"><option value="winter">겨울방학</option><option value="summer">여름방학</option></select></label>
+<label>방학식<input name="start" type="date" required></label>
+<label>개학일<input name="end" type="date" required></label>
+<div class="row"><small>학급 QR은 우리 반 학생에게만 공유하세요.</small><button class="primary">제출함 만들기</button></div>
+</form>
+</section>
+<div class="row"><h2>내 제출함</h2><small>재제출은 별도 파일로 집계돼요. 학급당 최대 200건</small></div>
+<div id="rooms"></div>
+<p><small>드라이브 폴더에서 파일을 확인하거나 한꺼번에 다운로드하세요. 공용 컴퓨터에서는 사용 후 로그아웃하세요.</small></p>
+<button id="disconnect">제출함 연결 해제</button>
+</main>
+<footer><a href="/privacy.html">개인정보 처리 안내</a> · 문수네집</footer>
+<template id="room">
+  <article>
+    <a download="방학플래너-QR.png" title="QR 이미지 저장"><img alt="학생 입장 QR"></a>
+    <div><h2></h2><p></p>
+    <nav><a class="action primary" target="_blank" rel="noopener">드라이브 열기</a><button class="copy">학생 링크 복사</button><button class="toggle"></button></nav>
+    <small>QR을 누르면 이미지로 저장할 수 있어요.</small></div>
+  </article>
+</template>
+<script>
+const el=id=>document.getElementById(id);
+async function api(action,body={}){
+  const response=await fetch('/api/classroom?action='+action,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error);
+  return result;
+}
+async function run(task){
+  const buttons=document.querySelectorAll('button');
+  buttons.forEach(button=>button.disabled=true);
+  el('notice').textContent='처리 중이에요…';
+  try{
+    await task();
+    el('notice').textContent='';
+  }catch(error){
+    el('notice').textContent=error.message;
+    el('login').hidden=false;
+  }finally{buttons.forEach(button=>button.disabled=false);}
+}
+async function showRoom(room){
+  const card=el('room').content.cloneNode(true);
+  const {school,grade,group,start,end,summer}=room.settings;
+  card.querySelector('h2').textContent=school+' '+grade+'학년 '+group+'반 · '+(summer?'여름':'겨울')+'방학';
+  card.querySelector('p').textContent=start+' ~ '+end+' · '+(room.closed?'마감':'접수 중')+' · '+room.total+'건';
+  card.querySelector('.action').href='https://drive.google.com/drive/folders/'+room.folder;
+  const toggle=card.querySelector('.toggle');
+  toggle.textContent=room.closed?'다시 열기':'제출 마감';
+  toggle.onclick=()=>run(async()=>{
+    await api('toggle',{code:room.code,closed:!room.closed});
+    await load();
+  });
+  const {qr,url}=await api('qr',{code:room.code});
+  card.querySelector('img').src=qr;
+  card.querySelector('[download]').href=qr;
+  const copy=card.querySelector('.copy');
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(url);copy.textContent='복사 완료';}
+    catch{prompt('학생 링크를 복사하세요.',url);}
+  };
+  return card;
+}
+async function load(){
+  const result=await api('list');
+  el('login').hidden=result.login;
+  el('dashboard').hidden=el('account').hidden=!result.login;
+  if(result.login) el('rooms').replaceChildren(...await Promise.all(result.rooms.map(showRoom)));
+  else el('rooms').replaceChildren();
+}
+el('create').onsubmit=event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(event.target));
+  run(async()=>{
+    await api('create',{...data,summer:data.season==='summer'});
+    await load();
+    el('rooms').scrollIntoView({behavior:'smooth'});
+  });
+};
+el('refresh').onclick=()=>run(load);
+el('logout').onclick=()=>run(async()=>{await api('logout');location.replace('/teacher.html');});
+el('disconnect').onclick=()=>{
+  if(confirm('모든 학급 QR과 제출 기록, 저장된 Google 연결 정보를 삭제할까요? 드라이브의 PDF는 보관됩니다.')){
+    run(async()=>{await api('disconnect');location.replace('/teacher.html');});
+  }
+};
+run(async()=>{
+  await load();
+  if(location.search.includes('error=login')) throw new Error('Google 연결을 완료하지 못했어요. 권한을 확인한 후 다시 로그인해 주세요.');
+});
+</script>
+</html>

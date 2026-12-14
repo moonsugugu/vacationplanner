@@ -1,0 +1,1 @@
+{"name":"vacationplanner","private":true,"type":"module","dependencies":{"pdf-lib":"^1.17.1","pg":"^8.23.1","qrcode":"^1.5.4"}}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보 처리 안내 · 방학플래너</title>
+<style>body{margin:40px auto;max-width:700px;padding:0 20px;color:#1d3550;font:16px/1.8 sans-serif;word-break:keep-all}h2{font-size:20px;margin-top:28px}a{color:#345fa5}</style>
+<a href="/">← 방학플래너</a>
+<h1>개인정보 처리 안내</h1>
+<h2>계획표 작성과 제출</h2>
+<p>작성한 계획표는 사용 중인 브라우저에 자동 저장됩니다. 공용 기기에서는 사용 후 사이트 데이터를 지워 주세요. 학급 QR로 입장하면 학교, 학년, 반과 방학 기간을 불러옵니다. QR을 받은 사람은 학급 정보를 확인하고 제출할 수 있으니 학급 안에서만 공유해 주세요.</p>
+<p>학생이 제출을 확인하면 학교, 학년, 반, 번호, 이름과 계획표 3쪽의 내용이 Vercel 함수를 거쳐 PDF로 변환되고 QR을 만든 선생님의 Google 드라이브에 저장됩니다. 파일의 보관 기간과 삭제는 선생님이 관리합니다. 제출물을 수정하거나 지우려면 선생님께 요청하세요.</p>
+<h2>선생님 Google 계정 연결</h2>
+<p>방학플래너는 Google Drive의 drive.file 권한으로 앱에서 만든 파일과 폴더를 관리합니다. 학급별 제출함 생성 및 학생 PDF 저장을 위해 선생님이 로그아웃한 후에도 연결을 유지합니다. Google API에서 얻은 정보는 제출함 운영 목적으로만 이용하며 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 서비스 사용자 데이터 정책</a>의 제한적 사용 요건을 따릅니다.</p>
+<p>Neon PostgreSQL(싱가포르)에 교사 계정 식별자의 해시, 암호화한 연결 토큰, 학급 설정, QR 코드값, 폴더 ID와 중복 제출 확인용 해시·파일 ID·접수 상태 및 시각을 저장합니다. 제출함 연결 해제 시 해당 정보를 삭제합니다. 로그아웃하면 이 브라우저의 로그인 쿠키가 삭제됩니다.</p>
+<p>선생님은 <a href="/teacher.html">선생님 제출함</a>에서 연결을 해제하고 <a href="https://myaccount.google.com/connections">Google 계정</a>에서 앱 권한을 철회할 수 있습니다. 드라이브에 저장된 파일은 직접 삭제할 수 있습니다.</p>
+<p>문의 · 문수네집 <a href="mailto:kikuka87@gmail.com">kikuka87@gmail.com</a></p>
+</html>
