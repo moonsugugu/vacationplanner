@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>방학플래너 · 문수네집</title>
@@ -73,11 +72,6 @@
   .brand-btn.ig:hover{background:#fff0ec;}
 
   /* 이름/제목 입력 줄 */
-  #classroomBar:not([hidden]){display:flex;align-items:center;justify-content:space-between;
-    gap:12px;flex-wrap:wrap;background:#fff;padding:16px;border-radius:18px;margin:0 0 12px;
-    font:19px var(--f-head);color:var(--blue-deep);}
-  #sendPlan[hidden],#teacherLink[hidden]{display:none;}
-  @media print{#classroomBar{display:none!important}}
   .idrow{
     display:flex; gap:14px; flex-wrap:wrap; align-items:center;
     background:var(--card); border-radius:16px; padding:14px 18px; box-shadow:var(--shadow);
@@ -441,7 +435,6 @@
         </div>
       </div>
       <div class="brand-links">
-        <a class="brand-btn" id="teacherLink" href="/teacher.html">👩‍🏫 선생님 모드</a>
         <span class="made-by">made by</span>
         <a class="brand-btn" href="https://moonsunezipbrand.vercel.app" target="_blank" rel="noopener">🏠 문수네집</a>
         <a class="brand-btn ig" href="https://www.instagram.com/moonsune.zip/" target="_blank" rel="noopener">📸 Instagram</a>
@@ -449,10 +442,6 @@
       </div>
     </div>
 
-    <div id="classroomBar" hidden>
-      <span id="classInfo" role="status">학급을 확인하고 있어요…</span>
-      <button class="btn" id="sendPlan" hidden>📮 선생님께 제출하기</button>
-    </div>
     <div class="idrow">
       <label>🏫 학교 <input id="schoolName" placeholder="예: 문수초등학교" style="width:140px" /></label>
       <label>📚 학년 <input id="childGrade" placeholder="예: 5학년" style="width:85px" /></label>
@@ -636,7 +625,7 @@
       </section>
     </div>
 
-    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트, 3쪽엔 습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다. <a href="/privacy.html">개인정보 처리 안내</a></p>
+    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트, 3쪽엔 습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다.</p>
   </div>
 
   <!-- ========== 저장 방법 선택 모달 ========== -->
@@ -861,8 +850,7 @@
   </div>
 
 <script>
-const classCode=new URLSearchParams(location.hash.slice(1)).get('class');
-const LS_KEY = classCode ? 'moonsunePlan_v2:'+classCode : 'moonsunePlan_v2';
+const LS_KEY = 'moonsunePlan_v2';
 
 /* ===== 탭 ===== */
 document.querySelectorAll('.tab[data-tab]').forEach(t=>{
@@ -1801,78 +1789,6 @@ if(document.fonts&&document.fonts.ready){
   Promise.all([document.fonts.load("64px 'Black Han Sans'"),document.fonts.load("30px 'Do Hyeon'"),document.fonts.load("26px 'Gaegu'")]).catch(()=>{});
   document.fonts.ready.then(()=>draw());
 }
-/* QR로 입장한 학급에서만 제출 기능을 사용한다. */
-const classroomBar=document.getElementById('classroomBar');
-const sendPlan=document.getElementById('sendPlan');
-const classInfo=document.getElementById('classInfo');
-async function classroomRequest(action,fields={}){
-  const response=await fetch('/api/classroom?action='+action,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({code:classCode,...fields})
-  });
-  if(response.status===413) throw new Error('파일이 너무 커요. PDF로 저장해 선생님께 전달해 주세요.');
-  const result=await response.json();
-  if(!response.ok) throw new Error(result.error);
-  return result;
-}
-async function joinClass(){
-  classroomBar.hidden=false;
-  document.getElementById('teacherLink').hidden=true;
-  try{
-    const {settings,closed}=await classroomRequest('join');
-    const {school,grade,group,start,end}=settings;
-    const destination=school+' '+grade+'학년 '+group+'반';
-    classInfo.textContent=destination+(closed?' · 제출 마감':' · 담임 선생님 제출함');
-    const values={schoolName:school,childGrade:grade,childClass:group,startDate:start,endDate:end};
-    for(const [id,value] of Object.entries(values)){
-      const field=document.getElementById(id);
-      field.value=value;
-      field.readOnly=true;
-    }
-    if(!hadData){
-      summer=settings.summer;
-      applySeason();
-    }
-    recomputeWeeksFromDates();
-    renderHabits();
-    draw();
-    sendPlan.hidden=closed;
-    sendPlan.onclick=async()=>{
-      const number=getVal('childNumber').replace(/번$/,'').trim().replace(/^0+/,'');
-      const name=getVal('childName');
-      if(!/^[1-9]\d{0,2}$/.test(number) || !/^[\p{L}\p{M} .·'-]{1,32}$/u.test(name)){
-        alert('번호와 이름을 정확히 입력해 주세요.');
-        return;
-      }
-      if(!confirm(destination+' '+number+'번 '+name+'\n이름과 계획표 3쪽을 이 학급 선생님의 Google 드라이브에 PDF로 보낼까요?')) return;
-      sendPlan.disabled=true;
-      sendPlan.textContent='보내는 중…';
-      document.querySelector('.wrap').inert=true;
-      try{
-        const pages=await withPrintPagesVisible(async sheets=>{
-          const images=[];
-          for(const sheet of sheets){
-            const canvas=await capturePage(sheet);
-            images.push(canvas.toDataURL('image/jpeg',.88).split(',')[1]);
-          }
-          return images;
-        });
-        await classroomRequest('submit',{number,name,pages});
-        classInfo.textContent=destination+' · '+number+'번 '+name+' 제출 완료 ✔';
-        sendPlan.textContent='다시 제출하기';
-      }catch(error){
-        classInfo.textContent=destination+' · 제출 실패';
-        sendPlan.textContent='다시 시도';
-        alert(error.message || '연결을 확인한 뒤 다시 제출해 주세요.');
-      }finally{
-        document.querySelector('.wrap').inert=false;
-        sendPlan.disabled=false;
-      }
-    };
-  }catch(error){classInfo.textContent=error.message+' 새로고침하거나 QR을 다시 확인해 주세요.';}
-}
-if(classCode) joinClass();
-window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
