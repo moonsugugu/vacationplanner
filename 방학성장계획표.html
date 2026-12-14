@@ -35,7 +35,6 @@
     color:var(--ink);
     background:
       linear-gradient(180deg,#e2f4f9 0, transparent 240px),
-      radial-gradient(circle at 95% 2%, #ffe1d9 0, transparent 30%),
       var(--bg);
     min-height:100vh;
     padding:0 0 70px;
@@ -247,13 +246,13 @@
   .footer-tip{text-align:center; margin-top:28px; color:#a6bcc4; font-size:15px; line-height:1.5;}
 
   /* ===== 인쇄 디자인 톤 고르기 ===== */
-  .theme-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .theme-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:12px;}
   @media (max-width:560px){ .theme-grid{grid-template-columns:repeat(2,1fr);} }
   .theme-card{cursor:pointer; border:3px solid var(--line); border-radius:16px; padding:12px 10px 10px; background:#fff; text-align:center; transition:transform .08s, border-color .12s, box-shadow .12s;}
   .theme-card:hover{border-color:var(--blue);}
   .theme-card:active{transform:scale(.97);}
   .theme-card.sel{border-color:var(--coral-deep); box-shadow:0 0 0 3px rgba(255,122,102,.25);}
-  .theme-sw{display:flex; gap:4px; height:46px; margin-bottom:9px;}
+  .theme-sw{display:flex; gap:4px; height:32px; margin-bottom:9px;}
   .theme-sw span{flex:1; border-radius:9px; border:1px solid rgba(0,0,0,.05);}
   .theme-name{font-family:var(--f-head); font-size:15px; color:var(--ink);}
   .theme-card.sel .theme-name::after{content:" ✔"; color:var(--coral-deep);}
@@ -281,7 +280,7 @@
   /* ===== 인쇄 전용 (업그레이드 유아 친화 디자인) ===== */
   #printArea{display:none;}
   @media print{
-    html, body{height:auto !important; min-height:0 !important;}
+    html, body{padding:0 !important; height:auto !important; min-height:0 !important;}
     .wrap{display:none !important;}
     #printArea{display:block !important;}
     @page{size:A4 portrait; margin:0;}
@@ -292,35 +291,38 @@
   }
   #printArea{-webkit-print-color-adjust:exact; print-color-adjust:exact; color:var(--ink); font-family:var(--f-body);}
   .sheet{position:relative; overflow:hidden; padding:15mm 12mm 34mm; box-sizing:border-box;
-    --pg-a:rgba(255,241,194,.85); --pg-a0:rgba(255,241,194,0);
     background:
-      radial-gradient(circle at 84% 12%, var(--pg-a) 0, var(--pg-a0) 24%),
-      radial-gradient(rgba(255,255,255,.5) 2px, rgba(255,255,255,0) 2.5px) 6px 6px/30px 30px,
-      linear-gradient(180deg, var(--pg-top,#e8f8ff) 0%, var(--pg-mid,#f2fbff) 55%, var(--pg-bot,#fff4de) 100%);}
-  .sheet-sky{--pg-top:#c9ecff; --pg-mid:#e8f8ff; --pg-bot:#fff4de;}
-  .sheet-cream{padding-top:24mm; --pg-top:#fff1d6; --pg-mid:#ffeadb; --pg-bot:#ffe3c8;}
-  .sheet-mint{padding-top:18mm; --pg-top:#d8f7ee; --pg-mid:#e9fbff; --pg-bot:#d0effa;}
-  /* 인쇄 디자인 톤 6종 */
-  #printArea.t-peach .sheet{--pg-a:rgba(255,205,175,.8); --pg-a0:rgba(255,205,175,0);}
-  #printArea.t-peach .sheet-sky{--pg-top:#ffd9e2;--pg-mid:#fff1f0;--pg-bot:#fff6e2;}
-  #printArea.t-peach .sheet-cream{--pg-top:#ffe9dd;--pg-mid:#fff4ec;--pg-bot:#ffe2d5;}
-  #printArea.t-peach .sheet-mint{--pg-top:#ffe3f0;--pg-mid:#fff0f7;--pg-bot:#ffd9e7;}
-  #printArea.t-lemon .sheet{--pg-a:rgba(255,244,160,.9); --pg-a0:rgba(255,244,160,0);}
-  #printArea.t-lemon .sheet-sky{--pg-top:#fff3b8;--pg-mid:#fffbe2;--pg-bot:#eaffd9;}
-  #printArea.t-lemon .sheet-cream{--pg-top:#ffefc2;--pg-mid:#fff8dc;--pg-bot:#ffedb8;}
-  #printArea.t-lemon .sheet-mint{--pg-top:#f2ffc9;--pg-mid:#fbffe6;--pg-bot:#e5f9c0;}
-  #printArea.t-grape .sheet{--pg-a:rgba(255,214,240,.75); --pg-a0:rgba(255,214,240,0);}
-  #printArea.t-grape .sheet-sky{--pg-top:#e6dcff;--pg-mid:#f4eeff;--pg-bot:#ffe9f6;}
-  #printArea.t-grape .sheet-cream{--pg-top:#eee2ff;--pg-mid:#f8f1ff;--pg-bot:#e5dbff;}
-  #printArea.t-grape .sheet-mint{--pg-top:#ded9ff;--pg-mid:#efeaff;--pg-bot:#d8e2ff;}
-  #printArea.t-forest .sheet{--pg-a:rgba(222,255,190,.85); --pg-a0:rgba(222,255,190,0);}
-  #printArea.t-forest .sheet-sky{--pg-top:#d4f2d8;--pg-mid:#ebfaec;--pg-bot:#f7ffd9;}
-  #printArea.t-forest .sheet-cream{--pg-top:#dff5d8;--pg-mid:#f1fbe9;--pg-bot:#d8f0cf;}
-  #printArea.t-forest .sheet-mint{--pg-top:#ccefe0;--pg-mid:#e7f9f0;--pg-bot:#c9ecdb;}
-  #printArea.t-night .sheet{--pg-a:rgba(205,220,255,.85); --pg-a0:rgba(205,220,255,0);}
-  #printArea.t-night .sheet-sky{--pg-top:#cfd8f7;--pg-mid:#e4eafb;--pg-bot:#dff3ff;}
-  #printArea.t-night .sheet-cream{--pg-top:#d8def5;--pg-mid:#eaeefb;--pg-bot:#cfd9f2;}
-  #printArea.t-night .sheet-mint{--pg-top:#c9d4f0;--pg-mid:#e1e9f8;--pg-bot:#cfe4f5;}
+      linear-gradient(180deg,var(--pg-top),var(--pg-mid) 55%,var(--pg-bot));}
+  .sheet-cream{padding-top:24mm;}
+  .sheet-mint{padding-top:18mm;}
+  .winter{
+    --blue:#609fdf; --blue-deep:#4167ae; --line:#d9e5f6;
+    background:radial-gradient(white 2px,transparent 3px) 0 0/44px 44px,
+      linear-gradient(#dbeaff,#f3f8ff 420px);}
+  .winter .p-footer{color:#375d88; text-shadow:none;}
+  .winter .print-hero,.styled .print-hero,.styled .p-banner{
+    background:linear-gradient(135deg,var(--accent),var(--deep)); color:white;
+    box-shadow:0 6px 0 rgba(52,77,118,.18);}
+  .cotton .p-banner,.cotton .print-hero{border:4px solid white;border-radius:44px;}
+  .aurora .p-banner,.aurora .print-hero{background:linear-gradient(110deg,var(--deep),#297c91,var(--accent));}
+  .crayon .p-banner,.crayon .print-hero{border:3px dashed white;border-radius:10px;transform:rotate(-1deg);}
+  .sunset .p-banner,.sunset .print-hero{border-radius:24px 6px;box-shadow:0 6px 0 #ffad88;}
+  .snow-trim{left:0;top:0;width:100%;height:54px;}
+  .heading,.styles,#season{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  #season,.styles button{background:white;border:1px solid var(--line);border-radius:24px;
+    font:17px var(--f-head);color:#45617a;cursor:pointer;padding:4px;}
+  #season{gap:0;}
+  #season span,.styles button{padding:7px 13px;border-radius:24px;}
+  #season[aria-checked=false] span:first-child,#season[aria-checked=true] span:last-child,
+  .styles button[aria-pressed=true]{color:white;background:var(--blue-deep);}
+  .styles{margin:14px 0;}
+  #previewTitle{font:21px var(--f-head);margin:24px 0 12px;}
+  #preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .mini{aspect-ratio:794/1123;overflow:hidden;border-radius:6px;box-shadow:0 2px 10px #33517426;}
+  .mini .sheet{width:794px;height:1123px;transform-origin:top left;transform:scale(var(--scale));}
+  @media(max-width:740px){#preview{grid-template-columns:1fr;}}
+  @media(max-width:420px){.logo{width:40px;height:40px;font-size:24px;}
+    .brand-left{gap:6px;} #season span{padding:5px 7px;}}
   /* 1쪽 제목-시계 사이 장식띠 */
   .deco-strip{text-align:center; margin:6px 0 0;}
   .pinline{width:320px; height:40px; display:inline-block;}
@@ -346,7 +348,7 @@
     background:rgba(255,255,255,.92); border:2px solid #fff; border-radius:999px; padding:7px 22px; box-shadow:0 4px 0 rgba(0,0,0,.06);}
   .clock-frame{background:#fff; border:7px solid #fff; border-radius:30px; padding:12px; margin:8px auto 0; max-width:600px;
     box-shadow:0 14px 30px -12px rgba(0,0,0,.32);}
-  #printClock{display:block; width:100%;}
+  .print-clock{display:block; width:100%;}
   .clock-cap{text-align:center; font-family:var(--f-head); color:#3a6b7a; font-size:17px; margin:14px 0 0;}
 
   .p-banner{font-family:var(--f-head); font-size:25px; color:#fff; display:inline-block; margin-bottom:14px;
@@ -373,9 +375,9 @@
   .pb-check{flex:0 0 auto; width:27px; height:27px; border:3px solid var(--coral); border-radius:8px;
     display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--coral-deep); background:#fff7f5;}
 
-  #pHabits{--ph-fs:15px; --ph-pad:9px; --ph-lm:16px;}
-  #pHabits.cols2{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; align-items:start;}
-  #pHabits.cols2 .print-week-label{margin-top:0;}
+  .printed-habits{--ph-fs:15px; --ph-pad:9px; --ph-lm:16px;}
+  .printed-habits.cols2{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; align-items:start;}
+  .printed-habits.cols2 .print-week-label{margin-top:0;}
   .print-week-label{font-family:var(--f-head); font-size:calc(var(--ph-fs) + 2px); color:#fff; background:#5bbccf; display:inline-block;
     padding:4px 16px; border-radius:999px; margin:var(--ph-lm) 0 6px;}
   table.print-habit{border-collapse:separate; border-spacing:0; width:100%; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 0 #d9f0e6;}
@@ -409,10 +411,12 @@
     <!-- 상단 바 -->
     <div class="topbar">
       <div class="brand-left">
-        <div class="logo">🏖️</div>
+        <div class="logo">⛄</div>
         <div>
-          <h1>방학플래너</h1>
-          <p class="sub">시원하게, 알차게! 나만의 방학 설계 도구</p>
+          <div class="heading"><h1>방학플래너</h1>
+            <button id="season" type="button" role="switch" aria-label="여름방학 모드" aria-checked="false"><span>겨울</span><span>여름</span></button>
+          </div>
+          <p class="sub">포근하게, 알차게! 나만의 방학 설계 도구</p>
         </div>
       </div>
       <div class="brand-links">
@@ -429,7 +433,7 @@
       <label>🚪 반 <input id="childClass" placeholder="예: 1반" style="width:75px" /></label>
       <label>🔢 번호 <input id="childNumber" placeholder="예: 99번" style="width:80px" /></label>
       <label>🙋 이름 <input id="childName" placeholder="예: 이문수" style="width:105px" /></label>
-      <label>📌 제목 <input id="planTitle" value="여름방학 생활계획표" style="width:170px" /></label>
+      <label>📌 제목 <input id="planTitle" value="겨울방학 생활계획표" style="width:170px" /></label>
     </div>
 
     <!-- 탭 -->
@@ -558,7 +562,7 @@
         <h2 class="title"><span class="step">STEP 4</span> 매일 습관 만들기 ✅</h2>
 
         <div class="weeks-setting">
-          <label>🏖️ 방학식 <input type="date" id="startDate" /></label>
+          <label><span id="startIcon">❄️</span> 방학식 <input type="date" id="startDate" /></label>
           <label>🏫 개학 <input type="date" id="endDate" /></label>
           <label>🗓️ 기간 <select id="weeksSelect"></select></label>
           <span class="hint" style="margin:0; flex-basis:100%;">→ 방학식·개학 날짜를 넣으면 주차마다 <b>날짜·요일</b>이 자동으로 나오고, 기간도 자동 계산돼요!</span>
@@ -591,14 +595,17 @@
       <section class="card">
         <h2 class="title"><span class="step">STEP 5</span> 인쇄 디자인 톤 고르기 🎨</h2>
         <div class="tip">
-          <b>인쇄·PDF·사진에 들어갈 배경 색감</b>을 골라요. 고르면 바로 적용되고 자동으로 기억돼요!<br>
+          <b>스타일 5개와 색상 6개로 만든 30가지 조합 중 하나</b>를 골라요. 고르면 바로 적용되고 자동으로 기억돼요!<br>
           세 칸의 색은 각각 1쪽(시간표) · 2쪽(목표) · 3쪽(습관)의 분위기예요.
         </div>
+        <div class="styles" id="styles" role="group" aria-label="인쇄 스타일"></div>
         <div class="theme-grid" id="themeGrid"></div>
+        <h3 id="previewTitle" aria-live="polite"></h3>
+        <div id="preview" aria-labelledby="previewTitle"></div>
       </section>
     </div>
 
-    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트·습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다.</p>
+    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트, 3쪽엔 습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다.</p>
   </div>
 
   <!-- ========== 저장 방법 선택 모달 ========== -->
@@ -676,7 +683,7 @@
         <path d="M0 118 Q100 98 200 118 T400 118 T600 118 T800 118 V150 H0 Z" fill="#2fa8cc"/>
         <circle cx="320" cy="132" r="3" fill="#fff" opacity=".55"/><circle cx="480" cy="138" r="4" fill="#fff" opacity=".45"/><circle cx="700" cy="130" r="3" fill="#fff" opacity=".5"/>
       </svg>
-      <div class="hero-wrap"><span class="print-hero" id="pTitle">여름방학 생활계획표</span></div>
+      <div class="hero-wrap"><span class="print-hero" id="pTitle">겨울방학 생활계획표</span></div>
       <div class="name-wrap"><span class="print-name" id="pName"></span></div>
       <div class="deco-strip"><svg class="pinline" viewBox="0 0 380 44">
         <g transform="translate(24 22)">
@@ -707,7 +714,7 @@
         </g>
         <path transform="translate(360 24)" d="M-8 0 Q-4 -8 0 0 Q4 -8 8 0" stroke="#7fa8b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
       </svg></div>
-      <div class="clock-frame"><img id="printClock" alt="하루 시간표" /></div>
+      <div class="clock-frame"><img class="print-clock" id="printClock" alt="하루 시간표" /></div>
       <p class="clock-cap">🕐 동그란 하루 시계에 나의 방학 하루를 담았어요!</p>
       <div class="p-footer">🌊 방학플래너 · made by 문수네집 &nbsp;|&nbsp; 1 / 3</div>
     </section>
@@ -817,7 +824,7 @@
         <circle cx="350" cy="134" r="3" fill="#fff" opacity=".5"/><circle cx="520" cy="128" r="4" fill="#fff" opacity=".45"/><circle cx="240" cy="138" r="3" fill="#fff" opacity=".5"/>
       </svg>
       <div class="sec-wrap"><span class="p-banner banner-green">✅ 매일 습관 만들기</span></div>
-      <div id="pHabits"></div>
+      <div class="printed-habits" id="pHabits"></div>
       <div class="p-footer">🌊 방학플래너 · made by 문수네집 &nbsp;|&nbsp; 3 / 3</div>
     </section>
   </div>
@@ -833,6 +840,7 @@ document.querySelectorAll('.tab[data-tab]').forEach(t=>{
     t.classList.add('active');
     document.getElementById('tab-'+t.dataset.tab).classList.add('active');
     if(t.dataset.tab==='clock') draw();
+    if(t.dataset.tab==='design') refreshPreview();
   };
 });
 
@@ -855,7 +863,7 @@ const SWATCH_COLORS = PALETTE.map(p=>p.color).concat(['#ee5238','#178aa6','#8894
 
 const CATS = {
   study:    {label:'공부·독서', color:'#2fb6d4', kw:['공부','독서','숙제','학습','문제집','한자','영어','수학','책']},
-  exercise: {label:'운동',      color:'#159f89', kw:['운동','줄넘기','산책','수영','자전거','축구','달리기','체육']},
+  exercise: {label:'운동',      color:'#159f89', kw:['스케이트','스키','눈썰매','운동','줄넘기','산책','수영','자전거','축구','달리기','체육']},
   play:     {label:'놀이·자유', color:'#ffd166', kw:['놀이','놀기','게임','자유','친구','유튜브']},
   family:   {label:'가족·함께', color:'#b8a4ff', kw:['가족','엄마','아빠','동생','심부름','도움','집안일']},
   rest:     {label:'휴식·잠',   color:'#7e8fe8', kw:['취침','잠','수면','낮잠','휴식','tv','티비','쉬기']},
@@ -965,7 +973,7 @@ function draw(skipHeader){
 
   if(!skipHeader){
     const val=id=>{const el=document.getElementById(id); return el?(el.value||'').trim():'';};
-    const title=val('planTitle')||'생활계획표';
+    const title=val('planTitle')||defaultTitle();
     const sub=personLine();
     ctx.textAlign='center';
     ctx.fillStyle='#178aa6'; ctx.font="64px 'Black Han Sans', sans-serif";
@@ -1097,14 +1105,17 @@ function renderBucket(){
     div.innerHTML=`<input type="checkbox" ${b.done?'checked':''}><input type="text" value="${escapeHtml(b.text)}"><button class="del">✕</button>`;
     const [chk,txt,del]=div.children;
     chk.onchange=()=>{ bucket[i].done=chk.checked; renderBucket(); saveAll(); };
-    txt.oninput=()=>{ bucket[i].text=txt.value; saveAll(); };
+    txt.oninput=()=>{ delete bucket[i].sample; bucket[i].text=txt.value; saveAll(); };
     del.onclick=()=>{ bucket.splice(i,1); renderBucket(); saveAll(); };
     wrap.appendChild(div);
   });
 }
 function buildBucketIdeas(){
   const wrap=document.getElementById('bucketIdeas');
-  BUCKET_IDEAS.forEach(txt=>{ const b=document.createElement('button'); b.className='chip'; b.textContent='＋ '+txt; b.style.background='#7bb5ff';
+  wrap.replaceChildren();
+  BUCKET_IDEAS.forEach(idea=>{
+    const txt=summer?idea:(winterIdeas[idea]||idea);
+    const b=document.createElement('button'); b.className='chip'; b.textContent='＋ '+txt; b.style.background='#7bb5ff';
     b.onclick=()=>{ bucket.push({text:txt,done:false}); renderBucket(); saveAll(); }; wrap.appendChild(b); });
 }
 document.getElementById('bucketAdd').onclick=()=>{ const inp=document.getElementById('bucketInput'); const v=inp.value.trim(); if(!v) return; bucket.push({text:v,done:false}); inp.value=''; renderBucket(); saveAll(); };
@@ -1220,7 +1231,7 @@ function buildPrintArea(){
   cropC.getContext('2d').drawImage(canvas,0,CROP_Y,canvas.width,canvas.height-CROP_Y,0,0,canvas.width,canvas.height-CROP_Y);
   document.getElementById('printClock').src=cropC.toDataURL('image/png');
   draw();                                       // 화면용 복구
-  document.getElementById('pTitle').textContent=getVal('planTitle')||'여름방학 생활계획표';
+  document.getElementById('pTitle').textContent=getVal('planTitle')||defaultTitle();
   document.getElementById('pName').textContent=personLine();
 
   let g=goalBlock('📚 공부 목표','goal1_what','goal1_why','goal1_how','')
@@ -1266,7 +1277,8 @@ function buildPrintArea(){
   ph.style.setProperty('--ph-pad',pad+'px');
   ph.style.setProperty('--ph-lm',lm+'px');
 }
-function doPrint(){ buildPrintArea(); setTimeout(()=>window.print(),60); }
+window.addEventListener('beforeprint',buildPrintArea);
+function doPrint(){ window.print(); }
 
 /* ===== 이미지 / PDF ===== */
 async function downloadBlob(blob,filename){
@@ -1390,24 +1402,32 @@ function saveAll(){
   const V=id=>document.getElementById(id).value;
   const data={ schoolName:V('schoolName'), childGrade:V('childGrade'), childClass:V('childClass'), childNumber:V('childNumber'),
     childName:V('childName'), planTitle:V('planTitle'), startDate:V('startDate'), endDate:V('endDate'),
-    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme };
+    blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme, printStyle, summer };
   try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){}
 }
 function loadAll(){
   let data=null; try{ data=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
   if(!data) return false;
+  summer=data.summer===true;
   document.getElementById('schoolName').value=data.schoolName||'';
   document.getElementById('childGrade').value=data.childGrade||'';
   document.getElementById('childClass').value=data.childClass||'';
   document.getElementById('childNumber').value=data.childNumber||'';
   document.getElementById('childName').value=data.childName||'';
-  document.getElementById('planTitle').value=data.planTitle||'여름방학 생활계획표';
+  document.getElementById('planTitle').value=data.planTitle||defaultTitle();
   document.getElementById('startDate').value=data.startDate||'';
   document.getElementById('endDate').value=data.endDate||'';
   blocks=Array.isArray(data.blocks)?data.blocks:[]; nextId=data.nextId||(blocks.length+1);
   bucket=Array.isArray(data.bucket)?data.bucket:[]; goalData=data.goal||{};
+  // Only migrate the complete, untouched sample from the summer-only version.
+  const oldSample=['가족과 물놀이 가기','재미있는 책 5권 읽기','수영 배우기'];
+  if(data.summer===undefined && bucket.length===3 && bucket.every((b,i)=>!b.done && b.text===oldSample[i])){
+    bucket[0].sample=0;
+    bucket[2].sample=1;
+  }
   weeksCount=data.weeksCount||3; currentWeek=data.currentWeek||0;
-  printTheme=data.printTheme||'sea';
+  printTheme=PRINT_THEMES.some(t=>t.id===data.printTheme)?data.printTheme:'sea';
+  printStyle=STYLES[data.printStyle] && Number.isInteger(data.printStyle)?data.printStyle:0;
   habits=(Array.isArray(data.habits)?data.habits:[]).map(h=>{
     if(Array.isArray(h.weeks)) return {name:h.name||'',weeks:h.weeks};
     if(Array.isArray(h.days)) return {name:h.name||'',weeks:[h.days]};   // 구버전 마이그레이션
@@ -1435,41 +1455,186 @@ function loadSample(){
     {id:nextId++,start:'20:30',end:'21:30',activity:'책읽기·일기쓰기',color:'#a0d8c8'},
     {id:nextId++,start:'21:30',end:'07:00',activity:'잠자기',color:'#6c7ae0'},
   ];
-  bucket=[{text:'가족과 물놀이 가기',done:false},{text:'재미있는 책 5권 읽기',done:false},{text:'수영 배우기',done:false}];
+  bucket=[{sample:0,done:false},{text:'재미있는 책 5권 읽기',done:false},{sample:1,done:false}];
   weeksCount=3; currentWeek=0;
   habits=[{name:'30분 독서',weeks:[]},{name:'줄넘기 운동',weeks:[]},{name:'방 정리정돈',weeks:[]}];
   habits.forEach(ensureWeeks);
 }
 
-/* ===== 인쇄 디자인 톤 (6종) ===== */
+/* ===== 인쇄 디자인 5종 × 색상 6종 ===== */
 const PRINT_THEMES=[
-  {id:'sea',    name:'🌊 시원한 바다', c:['#c9ecff','#ffe9c8','#d8f7ee']},
-  {id:'peach',  name:'🍑 복숭아 핑크', c:['#ffd9e2','#ffe9dd','#ffe3f0']},
-  {id:'lemon',  name:'🍋 상큼 레몬',   c:['#fff3b8','#ffefc2','#f2ffc9']},
-  {id:'grape',  name:'🍇 포도 보라',   c:['#e6dcff','#eee2ff','#ded9ff']},
-  {id:'forest', name:'🌿 숲속 초록',   c:['#d4f2d8','#dff5d8','#ccefe0']},
-  {id:'night',  name:'🌙 밤하늘 블루', c:['#cfd8f7','#d8def5','#c9d4f0']},
+  {id:'sea',    name:'🌊 시원한 바다', accent:'#3879b9', pages:[['#c9ecff', '#e8f8ff', '#fff4de'], ['#fff1d6', '#ffeadb', '#ffe3c8'], ['#d8f7ee', '#e9fbff', '#d0effa']]},
+  {id:'peach',  name:'🍑 복숭아 핑크', accent:'#c65178', pages:[['#ffd9e2', '#fff1f0', '#fff6e2'], ['#ffe9dd', '#fff4ec', '#ffe2d5'], ['#ffe3f0', '#fff0f7', '#ffd9e7']]},
+  {id:'lemon',  name:'🍋 상큼 레몬',   accent:'#af6717', pages:[['#fff3b8', '#fffbe2', '#eaffd9'], ['#ffefc2', '#fff8dc', '#ffedb8'], ['#f2ffc9', '#fbffe6', '#e5f9c0']]},
+  {id:'grape',  name:'🍇 포도 보라',   accent:'#8060be', pages:[['#e6dcff', '#f4eeff', '#ffe9f6'], ['#eee2ff', '#f8f1ff', '#e5dbff'], ['#ded9ff', '#efeaff', '#d8e2ff']]},
+  {id:'forest', name:'🌿 숲속 초록',   accent:'#208366', pages:[['#d4f2d8', '#ebfaec', '#f7ffd9'], ['#dff5d8', '#f1fbe9', '#d8f0cf'], ['#ccefe0', '#e7f9f0', '#c9ecdb']]},
+  {id:'night',  name:'🌙 밤하늘 블루', accent:'#495eac', pages:[['#cfd8f7', '#e4eafb', '#dff3ff'], ['#d8def5', '#eaeefb', '#cfd9f2'], ['#c9d4f0', '#e1e9f8', '#cfe4f5']]},
 ];
-let printTheme='sea';
-function applyPrintTheme(){
-  document.getElementById('printArea').className = (printTheme==='sea') ? '' : 't-'+printTheme;
-  renderThemeGrid();
+let summer=false;
+let printTheme='sea', printStyle=0;
+const printArea=document.getElementById('printArea');
+const preview=document.getElementById('preview');
+const seasonButton=document.getElementById('season');
+const winterIdeas={
+  '가족과 캠핑 가기':'가족과 눈썰매 타기','친구와 물놀이':'친구와 눈사람 만들기',
+  '자전거로 동네 한 바퀴':'스케이트 배우기','텃밭·화분 키우기':'따뜻한 코코아 만들기'
+};
+const STYLES=['기본','솜사탕','오로라','크레용','노을'];
+const winterNames=['❄️ 눈꽃 하늘','🧣 딸기 우유','⭐ 별빛 노랑','🔮 라일락','🌲 겨울 숲','🌙 겨울밤'];
+const defaultTitle=()=>summer?'여름방학 생활계획표':'겨울방학 생활계획표';
+
+function blend(a,b,ratio){
+  const channels=[1,3,5].map(i=>{
+    const x=parseInt(a.slice(i,i+2),16), y=parseInt(b.slice(i,i+2),16);
+    return Math.round(x+(y-x)*ratio).toString(16).padStart(2,'0');
+  });
+  return '#'+channels.join('');
 }
+function palette(theme,page){
+  const base=theme.pages[page], ink=theme.accent;
+  const next=PRINT_THEMES[(PRINT_THEMES.indexOf(theme)+2)%PRINT_THEMES.length].pages[page][0];
+  switch(printStyle){
+    case 1:return [blend(base[0],'#ffffff',.42),'#ffffff',blend(base[2],'#ffc5e5',.45)];
+    case 2:return [blend(base[0],'#b3acff',.45),blend(base[1],'#f7ffff',.5),blend(base[2],'#87f5dc',.62)];
+    case 3:return [blend(base[0],ink,.22),base[1],blend(next,ink,.12)];
+    case 4:return [blend(base[0],'#ffb989',.5),'#fff6e6',blend(base[2],'#ff9caa',.52)];
+    default:return base;
+  }
+}
+
+// Each ornament is self-contained so the existing PDF and PNG exporter can rasterize it.
+function snowflake(x,y,size,color){
+  const arms=Array.from({length:6},(_,i)=>
+    `<path transform="rotate(${i*60})" d="M0 0V-20M-5 -14L0 -9L5 -14"/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${size})" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round">${arms}</g>`;
+}
+function winterArt(page,accent){
+  const flakes=Array.from({length:15},(_,i)=>{
+    const y=12+18*Math.abs(Math.sin(i*Math.PI/7));
+    return snowflake(22+i*54,y,i%2?.42:.6,i%3?'#ffffff':accent);
+  }).join('');
+  const trees=[[-8,1.15],[40,.77],[156,.6],[603,.72],[700,1.16],[755,.92]].map(([x,k])=>
+    `<g transform="translate(${x} ${132-100*k}) scale(${k})">
+      <path fill="#497b87" d="M32 60h9v40h-9z"/>
+      <path fill="#4ca599" d="M36 0L9 48H20L0 84H72L52 48H63Z"/>
+      <path fill="#fff" d="M36 0L15 38L30 33L40 39L56 35ZM20 48L9 68L28 62L42 68L62 66L52 48Z"/>
+    </g>`).join('');
+  return `<svg class="pdeco snow-trim" viewBox="0 0 800 54">${flakes}</svg>
+    <svg class="pdeco shore" viewBox="0 0 800 150" preserveAspectRatio="none">
+      <path fill="#ffffff" d="M0 80Q125 48 288 109T580 92Q700 55 800 84V150H0Z"/>
+      ${trees}
+      <path fill="#e3f2ff" d="M0 124Q156 94 334 122T800 105V150H0Z"/>
+      <g transform="translate(${[104,682,115][page]} 74)">
+        <g stroke="#a7cbdf" stroke-width="2" fill="white"><circle cy="20" r="34"/><circle cy="-23" r="26"/></g>
+        <g fill="#294865"><circle cx="-10" cy="-23" r="2.8"/><circle cx="10" cy="-23" r="2.8"/><circle cy="19" r="3"/><circle cy="33" r="3"/></g>
+        <path fill="#ff9841" d="M-2 -20L16 -15L-2 -13Z"/>
+        <path fill="${accent}" d="M-25 -32Q-23 -68 6 -63Q27 -60 25 -32Z"/>
+        <circle cx="5" cy="-65" r="7" fill="#fff"/>
+        <path stroke="${accent}" stroke-width="11" stroke-linecap="round" fill="none" d="M-22 -4Q0 5 22 -4M13 0L22 20"/>
+        <rect x="-29" y="-39" width="58" height="10" rx="5" fill="#fa7985"/>
+      </g>
+      ${snowflake(224,89,.68,accent)}${snowflake(570,96,.54,accent)}
+    </svg>`;
+}
+const sheets=[...printArea.querySelectorAll('.sheet')];
+const summerArt=sheets.map(sheet=>[...sheet.querySelectorAll('.pdeco')]);
+const strip=printArea.querySelector('.deco-strip');
+const summerStrip=strip.innerHTML;
+function applyPrintTheme(){
+  const theme=PRINT_THEMES.find(t=>t.id===printTheme);
+  const accent=blend(theme.accent,['#ffffff','#c85c9a','#4866cb','#162c57','#c44732'][printStyle],printStyle ? .36 : 0);
+  printArea.className=printStyle ? 'styled '+['','cotton','aurora','crayon','sunset'][printStyle] : '';
+  sheets.forEach((sheet,i)=>{
+    sheet.querySelectorAll('.pdeco').forEach(el=>el.remove());
+    if(summer) sheet.prepend(...summerArt[i]);
+    else sheet.insertAdjacentHTML('afterbegin',winterArt(i,accent));
+    const colors=palette(theme,i);
+    ['top','mid','bot'].forEach((key,j)=>sheet.style.setProperty('--pg-'+key,colors[j]));
+    sheet.style.setProperty('--accent',accent);
+    sheet.style.setProperty('--deep',blend(accent,'#19274b',.32));
+    sheet.querySelector('.p-footer').textContent=(summer?'🌊':'❄️')+' 방학플래너 · made by 문수네집  |  '+(i+1)+' / 3';
+  });
+  strip.innerHTML=summer?summerStrip:`<svg class="pinline" viewBox="0 0 380 44">
+    <path stroke="white" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" d="M14 22H366"/>
+    ${[90,140,190,240,290].map((x,i)=>snowflake(x,22,i===2?.9:.52,i%2?'#ef7d93':accent)).join('')}
+  </svg>`;
+  renderThemeGrid();
+  refreshPreview();
+}
+function applySeason(){
+  document.body.classList.toggle('winter',!summer);
+  seasonButton.setAttribute('aria-checked',String(summer));
+  document.querySelector('.logo').textContent=summer?'🏖️':'⛄';
+  document.querySelector('.sub').textContent=(summer?'시원하게':'포근하게')+', 알차게! 나만의 방학 설계 도구';
+  document.getElementById('startIcon').textContent=summer?'🏖️':'❄️';
+  document.getElementById('bucketInput').placeholder=summer?'예: 가족과 계곡 물놀이, 도서관에서 하루 보내기…':'예: 눈사람 만들기, 가족과 눈썰매 타기…';
+  const title=document.getElementById('planTitle');
+  if(/^(겨울|여름)방학 생활계획표$/.test(title.value)) title.value=defaultTitle();
+  const samples=summer?['가족과 물놀이 가기','수영 배우기']:['가족과 눈썰매 타기','스케이트 배우기'];
+  bucket.forEach(item=>{
+    if(item.sample===0 || item.sample===1) item.text=samples[item.sample];
+  });
+  buildBucketIdeas();
+  renderBucket();
+  draw();
+  applyPrintTheme();
+}
+seasonButton.onclick=()=>{
+  summer=!summer;
+  applySeason();
+  saveAll();
+};
+
 function renderThemeGrid(){
-  const g=document.getElementById('themeGrid'); if(!g) return;
-  g.innerHTML='';
-  PRINT_THEMES.forEach(t=>{
-    const d=document.createElement('div');
-    d.className='theme-card'+(printTheme===t.id?' sel':'');
-    d.innerHTML=`<div class="theme-sw">${t.c.map(c=>`<span style="background:${c}"></span>`).join('')}</div><div class="theme-name">${t.name}</div>`;
-    d.onclick=()=>{ printTheme=t.id; applyPrintTheme(); saveAll(); };
-    g.appendChild(d);
+  const styles=document.getElementById('styles');
+  const grid=document.getElementById('themeGrid');
+  styles.replaceChildren();
+  grid.replaceChildren();
+  STYLES.forEach((name,i)=>{
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.setAttribute('aria-pressed',String(i===printStyle));
+    button.onclick=()=>{ printStyle=i; applyPrintTheme(); saveAll(); styles.children[i].focus({preventScroll:true}); };
+    styles.append(button);
+  });
+  PRINT_THEMES.forEach((theme,i)=>{
+    const button=document.createElement('button');
+    button.className='theme-card'+(printTheme===theme.id?' sel':'');
+    button.setAttribute('aria-pressed',String(printTheme===theme.id));
+    const swatches=theme.pages.map((_,j)=>{
+      const colors=palette(theme,j);
+      return `<span style="background:linear-gradient(${colors.join(',')})"></span>`;
+    });
+    button.innerHTML=`<div class="theme-sw">${swatches.join('')}</div><div class="theme-name">${summer?theme.name:winterNames[i]}</div>`;
+    button.onclick=()=>{ printTheme=theme.id; applyPrintTheme(); saveAll(); grid.children[i].focus({preventScroll:true}); };
+    grid.append(button);
   });
 }
 
+const fitPreview=new ResizeObserver(entries=>{
+  for(const entry of entries) entry.target.style.setProperty('--scale',entry.contentRect.width/794);
+});
+function refreshPreview(){
+  if(!document.getElementById('tab-design').classList.contains('active')) return;
+  buildPrintArea();
+  document.getElementById('previewTitle').textContent='인쇄 미리보기 · '+STYLES[printStyle]+' · '+document.querySelector('.sel .theme-name').textContent;
+  preview.className=printArea.className;
+  fitPreview.disconnect();
+  preview.replaceChildren();
+  sheets.forEach(sheet=>{
+    const frame=document.createElement('div');
+    frame.className='mini';
+    const copy=sheet.cloneNode(true);
+    copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    frame.append(copy);
+    preview.append(frame);
+    fitPreview.observe(frame);
+  });
+}
 /* ===== 시작 ===== */
-buildTimeOptions(); buildPresets(); buildSwatches(); buildBucketIdeas(); setColor('#35bcd8');
+buildTimeOptions(); buildPresets(); buildSwatches(); setColor('#35bcd8');
 const hadData=loadAll(); if(!hadData) loadSample();
+applySeason();
 buildWeeksSelect();
 bindTextData('.gdata',goalData);
 
@@ -1486,11 +1651,11 @@ document.getElementById('mImg').onclick=()=>runSave('img');
 document.getElementById('imgBtn').onclick=saveImage;
 document.getElementById('pdfBtn').onclick=savePDF;
 ['schoolName','childGrade','childClass','childNumber','childName','planTitle'].forEach(id=>
-  document.getElementById(id).addEventListener('input',()=>{draw();saveAll();}));
+  document.getElementById(id).addEventListener('input',()=>{draw();saveAll();refreshPreview();}));
 document.getElementById('actColor').addEventListener('input',e=>document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===e.target.value)));
 ['startDate','endDate'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ recomputeWeeksFromDates(); renderHabits(); saveAll(); }));
 
-renderList(); renderBucket(); renderHabits(); draw(); applyPrintTheme();
+renderList(); renderHabits();
 
 if(document.fonts&&document.fonts.ready){
   Promise.all([document.fonts.load("64px 'Black Han Sans'"),document.fonts.load("30px 'Do Hyeon'"),document.fonts.load("26px 'Gaegu'")]).catch(()=>{});
