@@ -54,6 +54,32 @@ test('방 만들기 → 입장 → 저장 → 선생님이 받기 → 하루 뒤
   assert.deepEqual(await app.store.counts(), { rooms: 0, plans: 0 }, '계획표도 함께 지워진다');
 });
 
+test('저장한 zip 을 다시 올리면 새 방에서 이어 쓴다', async () => {
+  const plans = [{ no: 2, plan: { childName: '김하늘', planTitle: '겨울 계획' } }, { no: 5, plan: { planTitle: '다섯' } }];
+  const made = await call('POST', '/api/rooms', { count: 5, plans });
+  assert.equal(made.status, 201);
+  const { code, key } = made.body;
+  const st = await call('GET', `/api/rooms/${code}/status`, null, { 'X-Teacher-Key': key });
+  assert.deepEqual(st.body.members.map((m) => [m.no, m.updated > 0]), [[2, true], [5, true]], '올린 계획표는 저장됨으로 보인다');
+  const ask = await call('POST', `/api/rooms/${code}/join`, { no: 2, device: 'deviceccc3' });
+  assert.deepEqual([ask.body.taken, ask.body.restored], [true, true], '되살린 번호는 맞는지 물어본다');
+  const join = await call('POST', `/api/rooms/${code}/join`, { no: 2, device: 'deviceccc3', force: true });
+  assert.deepEqual([join.body.plan.planTitle, join.body.plan.childName], ['겨울 계획', undefined], '이름은 서버에 없다');
+  assert.equal((await call('PUT', `/api/rooms/${code}/plans/2`, { device: 'deviceccc3', plan: { planTitle: '이어 씀' } })).status, 200);
+  const other = await call('POST', `/api/rooms/${code}/join`, { no: 2, device: 'deviceddd4' });
+  assert.deepEqual([other.body.taken, other.body.restored], [true, false], '맡은 뒤에는 다른 기기가 넘겨받을지 물어본다');
+  const before = await app.store.counts();
+  const bad = await call('POST', '/api/rooms', { count: 3, plans: [{ no: 1, plan: { ok: 1 } }, { no: 2, plan: { ['k\u0000ey']: 'x', b: 'y\ud800' } }] });
+  assert.equal(bad.status, 201, '키·글의 못 쓰는 글자는 빼고 받는다');
+  const badPlans = await call('GET', `/api/rooms/${bad.body.code}/plans`, null, { 'X-Teacher-Key': bad.body.key });
+  assert.deepEqual(badPlans.body.plans[1].plan, { key: 'x', b: 'y' });
+  assert.equal((await app.store.counts()).rooms, before.rooms + 1);
+  await assert.rejects(app.store.createRoom(3, [{ no: 1, plan: {} }, { no: 'x', plan: {} }]), '계획표 넣기가 실패하면');
+  assert.equal((await app.store.counts()).rooms, before.rooms + 1, '방도 남지 않는다');
+  assert.equal((await call('POST', '/api/rooms', { count: 3, plans: [{ no: 4, plan: {} }] })).status, 400, '학생 수보다 큰 번호');
+  assert.equal((await call('POST', '/api/rooms', { count: 3, plans: [{ no: 1, plan: {} }, { no: 1, plan: {} }] })).status, 400, '같은 번호 둘');
+});
+
 test('잘못된 입력은 막는다', async () => {
   assert.equal((await call('POST', '/api/rooms', { count: 0 })).status, 400);
   assert.equal((await call('POST', '/api/rooms', { count: 46 })).status, 400);
@@ -88,4 +114,12 @@ test('버셀 화면만 CORS 로 허락하고, 화면과 /health 를 낸다', asy
   const health = await (await fetch(base + '/health')).json();
   assert.equal(health.app, 'vacationplanner');
   assert.ok('load' in health && 'monitor' in health);
+});
+
+test('zip 다시 올리기(큰 본문)는 서버 전체 분당 20번까지만 받는다', async () => {
+  const big = { count: 1, plans: [{ no: 1, plan: { pad: 'x'.repeat(5_000) } }] };
+  const codes = [];
+  for (let i = 0; i < 21; i++) codes.push((await call('POST', '/api/rooms', big)).status);
+  assert.deepEqual([codes.filter((c) => c === 201).length, codes.at(-1)], [20, 503]);
+  assert.equal((await call('POST', '/api/rooms', { count: 3 })).status, 201, '작은 방 만들기는 막지 않는다');
 });

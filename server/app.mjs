@@ -14,11 +14,16 @@ import { openStore, hashKey, CODE_RE } from './store.mjs';
 export const APP_VERSION = '1.0.0';
 export const MAX_STUDENTS = 45;
 const PLAN_MAX = 100_000; // 계획표 한 장(글·시간표·습관). 보통 10KB 안팎
+const RESTORE_MAX = MAX_STUDENTS * PLAN_MAX + 100_000; // zip 을 다시 올릴 때 반 전체 계획표
+const RESTORES_PER_MIN = 20; // ponytail: 서버 전체 분당 횟수만 센다. 남용이 보이면 IP 별로
 const ALLOWED_ORIGINS = new Set(['https://vacationplanner-xi.vercel.app']);
 const DEVICE_RE = /^[a-z0-9]{8,40}$/;
 // jsonb 가 받지 않는 글자(짝 없는 서로게이트, NUL)는 빼고 저장한다
 const BAD_CHARS = /\u0000|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
-const cleanText = (plan) => JSON.parse(JSON.stringify(plan), (k, v) => (typeof v === 'string' ? v.replace(BAD_CHARS, '') : v));
+// 글과 키 모두에서 PostgreSQL jsonb 가 못 받는 글자(NUL·짝 없는 서로게이트)를 뺀다
+const cleanText = (v) => (typeof v === 'string' ? v.replace(BAD_CHARS, '')
+  : Array.isArray(v) ? v.map(cleanText)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(BAD_CHARS, ''), cleanText(x)])) : v);
 const gzipAsync = promisify(gzip);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,6 +37,7 @@ export async function start({ port = Number(process.env.PORT) || 3096, host = pr
   const seen = new Map(); // 기기 → 마지막으로 요청한 때(/health 의 학생 수)
   const stats = { studentsJoined: 0, roomsCreated: 0, errors: 0 };
   const made = new Map(); // requestId → 만든 방(같은 요청을 다시 보내면 같은 방을 돌려준다, 10분)
+  let restoreWindow = 0, restoreCount = 0;
 
   // 화면 파일은 켤 때 한 번 읽어 둔다
   const files = new Map();
@@ -44,9 +50,9 @@ export async function start({ port = Number(process.env.PORT) || 3096, host = pr
   const acceptsGzip = (req) => /(^|,)\s*gzip\s*(;\s*q=(1|0\.\d*[1-9]\d*))?\s*(,|$)/i.test(req.headers['accept-encoding'] || '');
   const cors = (req) => (ALLOWED_ORIGINS.has(req.headers.origin) ? { 'Access-Control-Allow-Origin': req.headers.origin, Vary: 'Origin' } : {});
 
-  async function readJson(req, limit = 4_000) {
+  async function readJson(req, limit = 4_000, tooLarge = '계획표가 너무 커요. 글을 조금 줄여 주세요.') {
     const chunks = []; let size = 0;
-    for await (const c of req) { size += c.length; if (size > limit) throw new Fail(413, 'too_large', '계획표가 너무 커요. 글을 조금 줄여 주세요.'); chunks.push(c); }
+    for await (const c of req) { size += c.length; if (size > limit) throw new Fail(413, 'too_large', tooLarge); chunks.push(c); }
     if (!size) return {};
     try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8')); if (v && typeof v === 'object' && !Array.isArray(v)) return v; } catch { /* 아래에서 알린다 */ }
     throw new Fail(400, 'bad_json', '보낸 자료를 읽지 못했어요.');
@@ -67,6 +73,21 @@ export async function start({ port = Number(process.env.PORT) || 3096, host = pr
   function needTeacher(req, room) { if (!isTeacher(req, room)) throw new Fail(403, 'not_teacher', '선생님 화면에서만 할 수 있어요.'); }
   const publicRoom = (room) => ({ code: room.code, count: room.count, expires: room.expires, now: clock() });
   function mark(device) { seen.set(device, Date.now()); if (seen.size > 20_000) seen.clear(); }
+  /** zip 을 다시 올릴 때 온 계획표: 번호마다 하나, 이름은 빼고, 한 장 크기는 저장과 같게 */
+  function restoredPlans(list, count) {
+    if (list === undefined) return [];
+    const bad = () => new Fail(400, 'bad_plans', 'zip 안의 계획표를 읽지 못했어요. 방학플래너에서 저장한 zip 인지 확인해 주세요.');
+    if (!Array.isArray(list) || list.length > count) throw bad();
+    const used = new Set();
+    return list.map((p) => {
+      const no = int(p?.no, 1, count), plan = p?.plan;
+      if (!no || used.has(no) || !plan || typeof plan !== 'object' || Array.isArray(plan)) throw bad();
+      used.add(no); delete plan.childName;
+      const clean = cleanText(plan);
+      if (JSON.stringify(clean).length > PLAN_MAX) throw new Fail(413, 'too_large', `${no}번 계획표가 너무 커요.`);
+      return { no, plan: clean };
+    });
+  }
   function needDevice(v) { if (!DEVICE_RE.test(v || '')) throw new Fail(400, 'bad_device', '화면을 새로 고친 뒤 다시 해 주세요.'); return v; }
 
   async function api(req, res, url) {
@@ -75,11 +96,22 @@ export async function start({ port = Number(process.env.PORT) || 3096, host = pr
 
     if (!seg[1] && m === 'POST') { // 선생님: 방 만들기
       if (!loadGuard.canCreateRoom()) throw new Fail(503, 'server_busy', BUSY_MESSAGE);
-      const body = await readJson(req), rid = typeof body.requestId === 'string' ? body.requestId.slice(0, 64) : '';
+      // zip 다시 올리기만 본문이 크다: 큰 본문은 서버 전체 분당 횟수를 넘으면 받지 않는다
+      const restoring = Number(req.headers['content-length']) > 4_000;
+      if (restoring) {
+        const now = Date.now();
+        if (now - restoreWindow > 60_000) { restoreWindow = now; restoreCount = 0; }
+        if (++restoreCount > RESTORES_PER_MIN) throw new Fail(503, 'server_busy', BUSY_MESSAGE);
+      }
+      const body = await readJson(req, restoring ? RESTORE_MAX : 4_000, 'zip 안의 계획표가 너무 커요.'), rid = typeof body.requestId === 'string' ? body.requestId.slice(0, 64) : '';
       if (rid && made.has(rid)) return send(req, res, 201, made.get(rid));
       const count = int(body.count, 1, MAX_STUDENTS);
       if (!count) throw new Fail(400, 'bad_count', `학생 수는 1~${MAX_STUDENTS}명으로 정해 주세요.`);
-      const { code, key } = await store.createRoom(count);
+      const plans = restoredPlans(body.plans, count);
+      const { code, key } = await store.createRoom(count, plans).catch((e) => {
+        if (e?.code === '22P02' || e?.code === '22P05') throw new Fail(400, 'bad_plans', 'zip 안의 계획표에 저장할 수 없는 글자가 있어요.');
+        throw e;
+      });
       stats.roomsCreated += 1;
       const out = { code, key, room: publicRoom(await store.getRoom(code)) };
       if (rid) { made.set(rid, out); setTimeout(() => made.delete(rid), 600_000).unref(); } // 열쇠가 든 응답이라 10분 뒤 꼭 지운다
@@ -95,8 +127,9 @@ export async function start({ port = Number(process.env.PORT) || 3096, host = pr
       const body = await readJson(req), no = int(body.no, 1, room.count), device = needDevice(body.device);
       if (!no) throw new Fail(400, 'bad_no', `번호는 1~${room.count} 사이로 골라 주세요.`);
       const mem = await store.member(code, no);
-      if (mem && mem.device !== device && body.force !== true) return send(req, res, 200, { taken: true });
-      if (!mem) stats.studentsJoined += 1;
+      // zip 으로 되살린 번호(device '')도 '맞나요?' 를 물은 뒤 맡는다(다른 번호를 잘못 눌러 남의 계획표를 덮지 않게)
+      if (mem && mem.device !== device && body.force !== true) return send(req, res, 200, { taken: true, restored: !mem.device });
+      if (!mem?.device) stats.studentsJoined += 1;
       if (mem?.device !== device) await store.claim(code, no, device);
       mark(device);
       return send(req, res, 200, { ok: true, room: publicRoom(room), plan: mem?.plan ?? null, updated: mem?.updated ?? 0 });

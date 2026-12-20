@@ -55,13 +55,18 @@ export async function openStore({ envFile, required = false, clock = Date.now } 
     mode: db.mode, prune,
     close: async () => { clearInterval(timer); await db.close(); },
 
-    async createRoom(count) {
+    /** plans: zip 을 다시 올릴 때 넣어 둘 계획표 [{no, plan}]. 아직 어느 기기도 맡지 않은 번호(device '')로 넣는다 */
+    async createRoom(count, plans = []) {
       const key = randomBytes(24).toString('base64url'), now = clock();
       for (let i = 0; i < 6; i++) { // 코드가 겹치면 다시 뽑는다(31^5 ≈ 2,860만 가지)
         const code = newCode();
-        const r = await q(`INSERT INTO vacation_rooms(code,key_hash,count,created_ms,expires_ms) VALUES($1,$2,$3,$4,$5)
-          ON CONFLICT DO NOTHING`, [code, hashKey(key), count, now, now + KEEP_MS]);
-        if (r.rowCount) return { code, key };
+        // 방과 계획표를 한 문장으로 넣는다: 하나라도 실패하면 방도 남지 않는다
+        const r = await q(`WITH r AS (INSERT INTO vacation_rooms(code,key_hash,count,created_ms,expires_ms) VALUES($1,$2,$3,$4,$5)
+            ON CONFLICT DO NOTHING RETURNING code),
+          p AS (INSERT INTO vacation_plans(code,no,device,plan,updated_ms)
+            SELECT r.code, x.no, '', x.plan, $4 FROM r, jsonb_to_recordset($6::jsonb) AS x(no int, plan jsonb))
+          SELECT code FROM r`, [code, hashKey(key), count, now, now + KEEP_MS, JSON.stringify(plans)]);
+        if (r.rows.length) return { code, key };
       }
       throw Error('code_busy');
     },
