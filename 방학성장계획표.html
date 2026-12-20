@@ -4,11 +4,23 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>방학플래너 · 문수네집</title>
+<meta name="description" content="하루 시간표·목표·버킷리스트·습관 달력을 채워 예쁜 방학 생활계획표를 인쇄해요. 우리 반 QR로 학생 계획표를 한 번에 모을 수도 있어요." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="문수네집" />
+<meta property="og:url" content="https://vacation.moonsunezip.com/" />
+<meta property="og:title" content="방학플래너 | 문수네집" />
+<meta property="og:description" content="하루 시간표·목표·버킷리스트·습관 달력을 채워 예쁜 방학 생활계획표를 인쇄해요. 우리 반 QR로 학생 계획표를 한 번에 모을 수도 있어요." />
+<meta property="og:image" content="https://vacation.moonsunezip.com/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://vacation.moonsunezip.com/og.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <style>
   :root{
     --f-title:'Black Han Sans', sans-serif;
@@ -244,6 +256,16 @@
   .streak-badge{display:inline-block; margin-top:15px; background:linear-gradient(135deg,var(--amber),#eaa11f); color:#5a3d00; font-family:var(--f-head); padding:9px 18px; border-radius:12px; font-size:16px;}
 
   .footer-tip{text-align:center; margin-top:28px; color:#a6bcc4; font-size:15px; line-height:1.5;}
+  /* 개인정보 처리방침 */
+  .privacy-policy{max-width:1100px; margin:28px auto 20px; padding:0 16px; font-size:13px; line-height:1.65; text-align:left; color:var(--ink); font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;}
+  .privacy-policy summary{cursor:pointer; font-weight:700; font-size:15px; padding:10px 0;}
+  .privacy-policy summary small{font-weight:500; opacity:.7; margin-left:6px;}
+  .privacy-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:6px 0 18px;}
+  .privacy-cards > div{border:1px solid rgba(127,127,127,.3); border-radius:12px; padding:12px 14px; background:rgba(127,127,127,.08);}
+  .privacy-policy h3{font-size:13.5px; margin:0 0 6px;}
+  .privacy-policy ul{margin:0 0 10px; padding-left:18px;}
+  .privacy-policy li{margin:3px 0;}
+  .privacy-policy p{margin:0 0 6px;}
 
   /* ===== 인쇄 디자인 톤 고르기 ===== */
   .design-options{display:grid;grid-template-columns:2fr 3fr;gap:24px;}
@@ -419,6 +441,72 @@
     .item .time{min-width:92px; font-size:12px;}
     .actions .btn{flex:1 1 100%; min-width:0;}
   }
+
+  /* ===== 머리말 문수네집 펼침 단추 (문수네집앱-만들기 규칙) ===== */
+  .topbar{position:relative; z-index:5;}
+  .drop{position:relative; display:inline-block;}
+  .drop summary{list-style:none; cursor:pointer; user-select:none;}
+  .drop summary::-webkit-details-marker{display:none;}
+  .drop summary::after{content:'▼'; font-size:9px; margin-left:4px;}
+  .drop .menu{position:absolute; right:0; top:calc(100% + 6px); z-index:60; display:flex; flex-direction:column; gap:8px; padding:10px; min-width:250px;
+    background:#fff; color:#1d2b33; border:2px solid var(--blue); border-radius:16px; box-shadow:0 14px 30px -14px rgba(20,60,80,.45);}
+  .drop .menu .mi{display:flex; align-items:center; gap:10px; min-height:54px; padding:7px 12px 7px 7px; border-radius:12px; background:#fff;
+    color:#1d2b33; border:2px solid var(--line); text-align:left; white-space:nowrap; transition:transform .08s, box-shadow .08s;}
+  .drop .menu .mi:hover,.drop .menu .mi:focus-visible{transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--blue);}
+  .mi-ic{flex:none; display:grid; place-items:center; width:34px; height:34px; border:2px solid currentColor; border-radius:10px; background:var(--c,#fff);}
+  .mi-ic svg{width:19px; height:19px;}
+  .mi-tx{display:flex; flex-direction:column; line-height:1.3; margin-right:auto;}
+  .mi-tx b{font-weight:700; font-size:15px;} .mi-tx small{font-size:13px; font-weight:400; opacity:.78;}
+  .mi-go{flex:none; width:15px; height:15px; opacity:.55;} .mi:hover .mi-go{opacity:1;}
+  .drop .menu .kakao,.drop .menu .kakao:hover,.drop .menu .kakao:focus-visible{background:#FEE500; color:#191919; border-color:#FEE500;}
+  .kakao .mi-ic{background:#191919; border-color:#191919; color:#FEE500;}
+  @media (max-width:640px){.drop{position:static;} .drop .menu{left:4px; right:4px; top:calc(100% + 4px);} .drop .menu .mi{white-space:normal;}}
+
+  /* ===== 우리 반 방 ===== */
+  .roombar{display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin:0 0 12px; padding:10px 16px; border-radius:14px;
+    background:#fff; border:2px dashed var(--line); font-family:var(--f-ui); font-size:14px; color:#4b6b78;}
+  .roombar b{color:var(--blue-deep);}
+  .roombar button{font-family:var(--f-ui); font-weight:700; font-size:13px; cursor:pointer; border-radius:999px; padding:6px 14px;
+    border:2px solid var(--blue); background:#fff; color:var(--blue-deep);}
+  .roombar button:hover{background:#eef8fb;}
+  .roombar .link{border:none; padding:6px 4px; text-decoration:underline; color:#7a97a2;}
+  .roombar small{flex-basis:100%; color:#8aa4ae; font-size:12px;}
+  .roombar.student{border-style:solid; border-color:var(--blue);}
+  .roombar.gone{border-style:solid; border-color:var(--coral); color:#a24a3b;}
+  .sync{font-weight:700;} .sync.ok{color:#1f9a7e;} .sync.fail{color:var(--coral-deep);}
+  .room-box{max-width:880px; text-align:left; max-height:calc(100vh - 40px); overflow:auto;}
+  #joinModal .modal-box{max-height:calc(100vh - 40px); overflow:auto;}
+  .room-box .modal-title,.room-box .modal-sub{text-align:center;}
+  #roomMake{text-align:center;}
+  .room-count{display:inline-flex; align-items:center; gap:8px; font-family:var(--f-head); font-size:19px; margin:4px 10px 0 0;}
+  .room-count input{width:80px; font:18px var(--f-ui); padding:7px 10px; border:2px solid var(--line); border-radius:10px; text-align:center;}
+  .room-warn{font-family:var(--f-ui); font-size:14px; line-height:1.55; color:#8a5a2b; background:#fff6e6; border-radius:12px; padding:10px 14px; margin:14px 0 0;}
+  .room-grid{display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:22px; align-items:start;}
+  .room-qr{text-align:center;}
+  #roomQr svg,#qrBigImg svg{display:block; width:100%; height:auto; background:#fff;}
+  .room-code{font-family:var(--f-head); font-size:20px; margin:8px 0 2px;}
+  .room-code b{letter-spacing:3px; color:var(--coral-deep);}
+  .room-url{font-family:var(--f-ui); font-size:12px; color:#7a97a2; word-break:break-all;}
+  .room-btns{display:flex; gap:8px; justify-content:center; margin-top:8px;}
+  .room-btns .btn{padding:8px 14px; font-size:15px;}
+  .room-sum{font-family:var(--f-head); font-size:18px; margin:14px 0 8px;}
+  .room-nums,.join-nums{display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:6px;}
+  .room-nums span{font-family:var(--f-ui); font-size:13px; font-weight:700; text-align:center; padding:8px 0; border-radius:9px; background:#f1f5f7; color:#9ab0b8;}
+  .room-nums span.in{background:#fff3cf; color:#8a6400;}
+  .room-nums span.ok{background:#d6f5ea; color:#13785f;}
+  .room-legend{font-family:var(--f-ui); font-size:12px; color:#8aa4ae; margin:6px 0 0;}
+  .room-roster{margin:14px 0 10px; font-family:var(--f-ui); font-size:14px;}
+  .room-roster summary{cursor:pointer; color:var(--blue-deep); font-weight:700;}
+  .room-roster textarea{width:100%; margin-top:8px; font:14px var(--f-ui); border:2px solid var(--line); border-radius:10px; padding:8px 10px;}
+  .room-roster small{color:#8aa4ae;}
+  .room-del{display:block; margin:12px auto 0; border:none; background:none; color:#a7b9c0; font:13px var(--f-ui); text-decoration:underline; cursor:pointer;}
+  .join-nums button{font:18px var(--f-head); padding:12px 0; border-radius:12px; border:2px solid var(--line); background:#fbfeff; color:var(--ink); cursor:pointer;}
+  .join-nums button:hover{border-color:var(--blue); background:#eef8fb;}
+  .qr-big{position:fixed; inset:0; z-index:70; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px;}
+  #qrBigImg{width:min(78vh,88vw);}
+  .qr-big p{font-family:var(--f-head); font-size:clamp(20px,3vw,34px); margin:0; text-align:center;}
+  .qr-big b{color:var(--coral-deep); letter-spacing:4px;}
+  @media (max-width:700px){.room-grid{grid-template-columns:1fr;} .room-qr{max-width:280px; margin:0 auto;}}
 </style>
 </head>
 <body>
@@ -436,11 +524,19 @@
       </div>
       <div class="brand-links">
         <span class="made-by">made by</span>
-        <a class="brand-btn" href="https://moonsunezipbrand.vercel.app" target="_blank" rel="noopener">🏠 문수네집</a>
+        <details class="drop"><summary class="brand-btn">🏠 문수네집</summary><div class="menu">
+          <a class="mi" href="https://moonsunezipbrand.vercel.app/" target="_blank" rel="noopener"><span class="mi-ic" style="--c:#FF9EC4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path fill="currentColor" d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span><span class="mi-tx"><b>선생님소개</b></span><svg class="mi-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="mi" href="https://moonsunezip.com" target="_blank" rel="noopener"><span class="mi-ic" style="--c:#58C7F3"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 13h6M7 16.5h10"/></svg></span><span class="mi-tx"><b>컨텐츠사이트</b><small>moonsunezip.com</small></span><svg class="mi-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div></details>
         <a class="brand-btn ig" href="https://www.instagram.com/moonsune.zip/" target="_blank" rel="noopener">📸 Instagram</a>
-        <a class="brand-btn" href="https://moonsune-zip.vercel.app/" target="_blank" rel="noopener">✨ moonsune.zip</a>
+        <details class="drop"><summary class="brand-btn">💬 커뮤니티&amp;문의</summary><div class="menu">
+          <a class="mi kakao" href="https://open.kakao.com/o/pONPzXui" target="_blank" rel="noopener" aria-label="문수네집들이 바이브코딩 AI스터디 교사모임 (카카오톡 오픈채팅)"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.9c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span class="mi-tx"><b>문수네집들이</b><small>바이브코딩 AI스터디 교사모임</small></span><svg class="mi-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="mi kakao" href="https://open.kakao.com/o/s9CERxJi" target="_blank" rel="noopener" aria-label="1:1 문의 (버그 &amp; 프로그램 개선 아이디어) (카카오톡 오픈채팅)"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.9c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span class="mi-tx"><b>1:1 문의</b><small>버그 &amp; 프로그램 개선 아이디어</small></span><svg class="mi-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div></details>
       </div>
     </div>
+
+    <div id="roomBar" class="roombar" hidden></div>
 
     <div class="idrow">
       <label>🏫 학교 <input id="schoolName" placeholder="예: 문수초등학교" style="width:140px" /></label>
@@ -625,7 +721,74 @@
       </section>
     </div>
 
-    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트, 3쪽엔 습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장됩니다.</p>
+    <p class="footer-tip">🖨️ <b>인쇄하기</b>를 누르면 — 1쪽엔 하루 시간표, 2쪽엔 목표·버킷리스트, 3쪽엔 습관 달력이 담겨 나와요!<br>입력한 내용은 이 기기에 자동 저장돼요. 우리 반 방에 들어왔을 때는 이름을 뺀 계획표가 선생님께도 저장돼요.</p>
+
+    <section class="privacy-policy">
+      <details id="privacy">
+        <summary>학교용 SW 보안 및 개인정보보호 준수 안내<small>개인정보 처리방침</small></summary>
+        <div class="privacy-cards">
+          <div><h3>최소처리 원칙 준수</h3><ul>
+            <li><b>데이터 최소화:</b> 회원가입과 로그인이 없습니다. 혼자 쓸 때는 쓴 계획표가 이 기기에만 저장되고 서버로 가지 않습니다. 우리 반 방에 들어와도 이름 칸에 쓴 이름과 선생님이 넣은 명렬표는 서버로 보내지 않습니다.</li>
+            <li><b>처리 항목:</b> 방 코드, 학생 수, 학생 번호, 계획표 내용(학교·학년·반·번호, 제목, 기간, 하루 시간표, 목표, 버킷리스트, 습관 달력, 계절·그림·인쇄 디자인 선택), 기기를 구별하는 임의의 식별값, 방을 만든 때와 저장한 때 같은 시각.</li>
+            <li><b>보유 기간:</b> 방을 만든 뒤 24시간이 지나면 10분 안에 자동으로 삭제하고, 선생님이 「방 지금 지우기」를 누르면 바로 삭제합니다.</li></ul></div>
+          <div><h3>개인정보 안전조치 의무</h3><ul>
+            <li><b>전송 암호화:</b> 모든 화면과 데이터 통신은 HTTPS로 주고받습니다.</li>
+            <li><b>방 단위 분리:</b> 계획표는 방마다 나뉘어 있습니다. 반 전체의 계획표를 모아 보는 선생님 화면은 선생님 열쇠가 있어야 열리고, 한 번호의 계획표는 그 방 코드로 들어와 그 번호를 고른 기기에 보입니다.</li>
+            <li><b>외부 전송 차단:</b> 외부 AI, 광고, 이용 분석 도구를 쓰지 않습니다. 화면 글꼴(Google Fonts)과 저장·QR 도구(cdnjs)만 외부에서 불러오며, 이때 계획표 내용은 보내지 않습니다.</li></ul></div>
+          <div><h3>열람/정정/삭제/처리정지 절차</h3><ul>
+            <li><b>이용자 권리 보장:</b> 학생은 방이 열려 있는 동안 자기 계획표를 고칠 수 있고, 선생님은 「방 지금 지우기」로 방과 학생 계획표를 바로 지울 수 있습니다. 그 밖의 요청은 보호책임자에게 이메일로 하면 지체 없이 처리합니다.</li>
+            <li><b>자동 파기:</b> 요청이 없어도 방을 만든 뒤 24시간이 지나면 10분 안에 자동으로 삭제됩니다.</li></ul></div>
+          <div><h3>만14세 미만 아동의 개인정보 보호</h3><ul>
+            <li><b>법정대리인 권리:</b> 법정대리인은 아동의 개인정보에 대해 열람, 정정, 삭제, 처리정지를 대신 요구할 수 있습니다.</li>
+            <li><b>안전한 참여:</b> 아동은 선생님 지도 아래 번호로 참여합니다. 서버는 법정대리인 동의가 필요한 개인정보(실명, 연락처 등)를 따로 받지 않도록 만들었습니다.</li></ul></div>
+          <div><h3>보호책임자/제3자제공/위탁 등</h3><ul>
+            <li><b>제3자 제공·위탁:</b> 처리한 정보를 제3자에게 제공하지 않고, 처리 업무를 다른 곳에 맡기지 않습니다.</li>
+            <li><b>개인정보 보호책임자:</b> 이문수 (문수네집 운영팀, xdaethx@naver.com)</li></ul></div>
+        </div>
+        <h3>방학플래너 개인정보 처리방침</h3>
+        <p><b>제1조 (총칙)</b> 방학플래너(이하 &#x27;서비스&#x27;)는 문수네집이 운영하는 수업용 웹앱입니다. 서비스는 「개인정보 보호법」을 지키며, 꼭 필요한 정보만 처리합니다. 회원가입과 로그인 없이 쓸 수 있습니다. 이 방침은 서비스 첫 화면 맨 아래에서 볼 수 있습니다.</p>
+        <p><b>제2조 (처리하는 개인정보 항목과 목적)</b> 서비스는 다음 정보만 처리합니다.</p>
+        <ul>
+          <li>혼자 쓸 때: 쓴 계획표는 이용자 기기의 브라우저에만 저장하고 서버로 보내지 않습니다.</li>
+          <li>우리 반 방을 쓸 때 서버가 처리하는 항목: 방 코드(영어 소문자·숫자 5자리), 학생 수, 학생 번호, 계획표 내용(학교 이름·학년·반·번호, 계획표 제목, 방학 기간, 하루 시간표, 목표와 다짐, 버킷리스트, 습관 달력 표시와 주 수, 여름·겨울과 그림·인쇄 디자인 선택), 기기를 구별하는 임의의 식별값, 선생님 화면을 여는 열쇠의 해시값(원래 값을 알 수 없게 바꾼 값), 방을 만든 때·사라질 때·계획표를 저장한 때의 시각.</li>
+          <li>처리 목적: 학생이 번호를 골라 쓴 계획표를 선생님께 모으고, 선생님이 반 전체 계획표를 인쇄용 파일(zip)로 저장하기 위해서입니다. 기기 식별값은 그 번호를 쓰는 기기를 확인하는 데 쓰고, 시각은 저장 여부를 보여 주고 보관 기간을 세는 데 씁니다.</li>
+          <li>서버가 따로 받지 않는 정보: 학생·선생님의 이름, 전화번호, 이메일, 주소, 위치. 학생이 이름 칸에 쓴 이름은 보내기 전에 빼고, 선생님이 넣은 명렬표는 선생님 기기의 브라우저 안에서만 씁니다.</li>
+          <li>목표·버킷리스트·시간표 같은 글은 자유롭게 적으므로, 글 안에 이름이나 연락처를 적으면 그 글의 일부로 서버에 저장됩니다. 선생님은 학생에게 계획표 글에 이름이나 연락처를 적지 않도록 안내해 주시기 바랍니다.</li>
+          <li>서비스의 서버 프로그램은 접속한 기기의 인터넷 주소(IP)를 기록하지 않습니다. 오류가 나면 요청 종류와 오류 내용만 기록하며, 이때 방 코드는 가립니다.</li>
+        </ul>
+        <p><b>제3조 (보유 기간과 파기)</b></p>
+        <ul>
+          <li>우리 반 방의 정보는 서버가 비정상 종료되면 비워질 수 있는 임시 저장소에만 두며, 방을 만든 뒤 24시간이 지나면 방이 닫히고 그 뒤 10분 안에 자동으로 삭제합니다. 그때 서버가 꺼져 있었다면 다시 켜질 때 삭제합니다.</li>
+          <li>선생님이 「방 지금 지우기」를 누르면 그 방과 학생 계획표를 바로 삭제합니다.</li>
+          <li>다음 값은 이용자 기기의 브라우저에만 저장합니다: 쓴 계획표(이름 칸 포함)와 아직 보내지 못했다는 표시, 기기 식별값, 학생이 들어간 방 코드와 고른 번호, 선생님이 만든 방의 코드·학생 수·사라질 시각·선생님 열쇠, 선생님이 넣은 명렬표. 이 값들은 브라우저 기록을 지우면 함께 사라집니다. 여럿이 함께 쓰는 기기에서는 다 쓴 뒤 브라우저 기록을 지워 주시기 바랍니다.</li>
+          <li>선생님이 「zip으로 저장」으로 내려받은 파일과 PDF·사진으로 저장한 파일은 그 기기에만 있습니다. zip 파일에는 명렬표에 넣은 학생 이름과 계획표가 들어 있으며, 보관과 삭제는 내려받은 사람이 합니다.</li>
+          <li>파기 방법: 방과 학생 계획표를 데이터베이스에서 삭제합니다.</li>
+        </ul>
+        <p><b>제4조 (제3자 제공과 처리 위탁)</b></p>
+        <ul>
+          <li>제3자 제공: 처리한 정보를 제3자에게 제공하지 않습니다.</li>
+          <li>처리 위탁: 처리 업무를 다른 곳에 맡기지 않습니다.</li>
+        </ul>
+        <p><b>제5조 (개인정보의 안전성 확보 조치)</b></p>
+        <ul>
+          <li>전송 암호화: 모든 화면과 데이터 통신은 HTTPS로 주고받습니다.</li>
+          <li>방 단위 분리: 정보는 방마다 나뉘어 있습니다. 반 전체의 계획표와 저장 현황을 보는 선생님 화면(진행 상황·zip 저장·방 지우기)은 선생님 열쇠가 있어야 열립니다. 한 번호의 계획표는 그 방 코드로 들어와 그 번호를 고른 기기에 보이며, 다른 기기가 같은 번호를 가져가면 먼저 쓰던 기기에서는 더 저장되지 않습니다.</li>
+          <li>접근 통제: 서버는 인터넷에 직접 열려 있지 않고 Cloudflare의 보안 연결(터널)을 거쳐서만 접속되며, 관리 권한은 운영자에게만 있습니다. 선생님 열쇠는 데이터베이스에 해시값으로만 저장합니다. 방을 만든 직후 10분 동안은 같은 요청이 다시 올 때를 대비해 만든 결과(열쇠와 선생님 기기 식별값 포함)를 서버 메모리에 두었다가 지웁니다.</li>
+          <li>외부 전송 차단: 외부 AI, 광고, 이용 분석 도구를 쓰지 않습니다. 화면 글꼴(Google Fonts)과 PDF·사진 저장·QR 만들기 도구(cdnjs)만 외부에서 불러오며, 이때 계획표 내용은 보내지 않습니다. 화면 파일은 Vercel에서 받아 올 수 있으며, 계획표 내용은 Vercel로 보내지 않습니다.</li>
+        </ul>
+        <p><b>제6조 (이용자의 권리와 행사 방법)</b></p>
+        <ul>
+          <li>이용자는 언제든 자기 개인정보의 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 학생은 방이 열려 있는 동안 자기 계획표를 고칠 수 있고, 선생님은 「방 지금 지우기」로 방 전체를 바로 지울 수 있습니다. 그 밖의 요청은 제8조의 보호책임자에게 이메일로 하면 지체 없이 처리합니다. 요청이 없어도 방을 만든 뒤 24시간이 지나면 10분 안에 자동으로 삭제됩니다.</li>
+        </ul>
+        <p><b>제7조 (만 14세 미만 아동의 개인정보 보호)</b></p>
+        <ul>
+          <li>서비스는 법정대리인 동의가 필요한 개인정보(실명, 연락처 등)를 서버로 받지 않도록 만들었습니다. 학생이 이름 칸에 쓴 이름과 선생님이 넣은 명렬표는 서버로 가지 않으며, 계획표 글에 직접 적은 내용만 그 글의 일부로 저장됩니다. 아동은 선생님 지도 아래 번호로 참여하며, 법정대리인은 아동의 개인정보에 대해 제6조의 권리를 대신 행사할 수 있습니다.</li>
+        </ul>
+        <p><b>제8조 (개인정보 보호책임자)</b></p>
+        <ul><li>성명: 이문수 (문수네집 운영팀)</li><li>연락처: xdaethx@naver.com</li></ul>
+        <p><b>부칙</b> 이 방침은 2026년 12월 21일부터 시행합니다.</p>
+      </details>
+    </section>
   </div>
 
   <!-- ========== 저장 방법 선택 모달 ========== -->
@@ -641,6 +804,60 @@
       </div>
       <p class="modal-note" id="modalNote"></p>
     </div>
+  </div>
+
+  <!-- ========== 우리 반 방: 선생님 ========== -->
+  <div id="roomModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box room-box">
+      <button class="modal-x" id="roomClose" title="닫기">✕</button>
+      <h3 class="modal-title">🏫 우리 반 QR 방</h3>
+      <div id="roomMake">
+        <p class="modal-sub">학생들이 QR을 찍고 자기 번호를 고르면 각자 방학계획표를 써요.<br>쓴 계획표는 이 화면에 모이고, zip 파일로 한 번에 저장할 수 있어요.</p>
+        <label class="room-count">학생 수 <input id="roomCount" type="number" min="1" max="45" value="25" inputmode="numeric"> 명</label>
+        <button class="btn blue" id="roomCreate">방 만들기</button>
+        <p class="room-warn">⏰ 방은 만든 뒤 <b>24시간</b>이 지나면 학생 계획표와 함께 서버에서 저절로 지워져요. 꼭 zip으로 저장해 두세요.</p>
+        <p class="modal-note" id="roomMakeNote"></p>
+      </div>
+      <div id="roomOpen" hidden>
+        <div class="room-grid">
+          <div class="room-qr">
+            <div id="roomQr"></div>
+            <div class="room-code">방 코드 <b id="roomCode"></b></div>
+            <div class="room-url" id="roomUrl"></div>
+            <div class="room-btns"><button class="btn ghost" id="roomBig">🔍 QR 크게</button><button class="btn ghost" id="roomCopy">🔗 주소 복사</button></div>
+          </div>
+          <div>
+            <p class="room-warn" id="roomExpire"></p>
+            <div class="room-sum" id="roomSum"></div>
+            <div class="room-nums" id="roomNums"></div>
+            <p class="room-legend">초록: 선생님께 저장됨 · 노랑: 들어와서 쓰는 중 · 회색: 아직 안 들어옴 (10초마다 새로 봐요)</p>
+            <details class="room-roster"><summary>명렬표 넣기 (선택)</summary>
+              <textarea id="roomRoster" rows="5" placeholder="한 줄에 한 명씩 붙여 넣어요. 예)&#10;1 김하늘&#10;2 이바다"></textarea>
+              <small>이름은 이 기기에만 저장되고 서버로 보내지 않아요. zip 파일 이름과 계획표에 들어가요.</small></details>
+            <button class="btn" id="roomZip">📦 zip으로 저장</button>
+            <p class="modal-note" id="roomNote"></p>
+            <button class="room-del" id="roomDelete">방 지금 지우기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 우리 반 방: 학생 번호 고르기 ========== -->
+  <div id="joinModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h3 class="modal-title">🏫 우리 반 방학계획표</h3>
+      <p class="modal-sub" id="joinSub">방을 찾는 중이에요…</p>
+      <div class="join-nums" id="joinNums"></div>
+      <p class="modal-note" id="joinNote"></p>
+      <button class="room-del" id="joinSolo">혼자 쓰기로 할게요</button>
+    </div>
+  </div>
+
+  <div id="qrBig" class="qr-big" style="display:none;">
+    <div id="qrBigImg"></div>
+    <p>QR을 찍고 내 번호를 눌러요 · 방 코드 <b id="qrBigCode"></b></p>
+    <button class="btn blue" id="qrBigClose">닫기</button>
   </div>
 
   <!-- ========== 인쇄 전용 (2페이지) ========== -->
@@ -850,7 +1067,7 @@
   </div>
 
 <script>
-const LS_KEY = 'moonsunePlan_v2';
+let LS_KEY = 'moonsunePlan_v2';  // 우리 반 방에서는 '@방코드#번호' 를 붙여 혼자 쓰던 계획표와 나눈다
 
 /* ===== 탭 ===== */
 document.querySelectorAll('.tab[data-tab]').forEach(t=>{
@@ -1418,20 +1635,27 @@ async function runSave(kind){
 }
 
 /* ===== 저장 / 불러오기 ===== */
-function saveAll(){
+function collectData(){
   const V=id=>document.getElementById(id).value;
-  const data={ schoolName:V('schoolName'), childGrade:V('childGrade'), childClass:V('childClass'), childNumber:V('childNumber'),
+  return { schoolName:V('schoolName'), childGrade:V('childGrade'), childClass:V('childClass'), childNumber:V('childNumber'),
     childName:V('childName'), planTitle:V('planTitle'), startDate:V('startDate'), endDate:V('endDate'),
     blocks, nextId, bucket, habits, goal:goalData, weeksCount, currentWeek, printTheme, printStyle, summer, pictureChoice };
-  try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){}
 }
+function storeLocal(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(collectData())); }catch(e){} }
+function saveAll(){ storeLocal(); roomChanged(); }
+function readSaved(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; } }
 function loadAll(){
-  let data=null; try{ data=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
+  const data=readSaved();
   if(!data) return false;
+  applyData(data);
+  return true;
+}
+// 계획표 자료를 화면 상태로 옮긴다(이 기기에 저장된 것, 우리 반 방 서버에서 받은 것 모두)
+function applyData(data){
   summer=data.summer===true;
   for(const key of Object.keys(pictureChoice)){
     const value=data.pictureChoice?.[key];
-    if(Number.isInteger(value) && value>=0 && value<10) pictureChoice[key]=value;
+    pictureChoice[key]=Number.isInteger(value) && value>=0 && value<10 ? value : 0;
   }
   document.getElementById('schoolName').value=data.schoolName||'';
   document.getElementById('childGrade').value=data.childGrade||'';
@@ -1442,7 +1666,11 @@ function loadAll(){
   document.getElementById('startDate').value=data.startDate||'';
   document.getElementById('endDate').value=data.endDate||'';
   blocks=Array.isArray(data.blocks)?data.blocks:[]; nextId=data.nextId||(blocks.length+1);
-  bucket=Array.isArray(data.bucket)?data.bucket:[]; goalData=data.goal||{};
+  bucket=Array.isArray(data.bucket)?data.bucket:[];
+  // 목표 입력칸은 이 객체를 붙잡고 있으므로 바꿔 끼우지 않고 안을 갈아 끼운다
+  for(const k of Object.keys(goalData)) delete goalData[k];
+  Object.assign(goalData,data.goal||{});
+  document.querySelectorAll('.gdata').forEach(el=>{ el.value=''; });
   // Only migrate the complete, untouched sample from the summer-only version.
   const oldSample=['가족과 물놀이 가기','재미있는 책 5권 읽기','수영 배우기'];
   if(data.summer===undefined && bucket.length===3 && bucket.every((b,i)=>!b.done && b.text===oldSample[i])){
@@ -1458,8 +1686,13 @@ function loadAll(){
     return {name:h.name||'',weeks:[]};
   });
   habits.forEach(ensureWeeks);
-  Object.entries(goalData).forEach(([k,v])=>{ const el=document.getElementById(k); if(el) el.value=v; });
-  return true;
+  Object.entries(goalData).forEach(([k,v])=>{ const el=document.getElementById(k); if(el && el.classList.contains('gdata')) el.value=v; });
+}
+// 자료를 바꿔 끼운 뒤 화면 전체를 다시 그린다
+function renderAll(){
+  applySeason();
+  document.getElementById('weeksSelect').value=weeksCount;
+  renderList(); renderHabits();
 }
 
 /* ===== 샘플 ===== */
@@ -1514,15 +1747,27 @@ function blend(a,b,ratio){
   });
   return '#'+channels.join('');
 }
+// 파랑에 주황을 섞는 식의 조합은 회갈색으로 칙칙해진다. 어두운 끝색만 밝고 맑게 올린다(색상은 그대로).
+function brighten(hex){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, l=(mx+mn)/2;
+  const sat=d/(1-Math.abs(2*l-1));
+  if(l>=.9 || sat>=.65) return hex;  // 맑은 색(복숭아·민트 등)은 그대로
+  const h=d===0?0:mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;
+  const s=d===0?0:.65, L=.9, c=(1-Math.abs(2*L-1))*s;
+  const x=c*(1-Math.abs(h%2-1)), m=L-c/2;
+  const rgb=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h)%6];
+  return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
 function palette(theme,page){
   const base=theme.pages[page], ink=theme.accent;
   const next=PRINT_THEMES[(PRINT_THEMES.indexOf(theme)+2)%PRINT_THEMES.length].pages[page][0];
   switch(printStyle){
-    case 1:return [blend(base[0],'#ffffff',.42),'#ffffff',blend(base[2],'#ffc5e5',.45)];
-    case 2:return [blend(base[0],'#b3acff',.45),blend(base[1],'#f7ffff',.5),blend(base[2],'#87f5dc',.62)];
-    case 3:return [blend(base[0],ink,.22),base[1],blend(next,ink,.12)];
-    case 4:return [blend(base[0],'#ffb989',.5),'#fff6e6',blend(base[2],'#ff9caa',.52)];
-    default:return base;
+    case 1:return [blend(base[0],'#ffffff',.42),'#ffffff',blend(base[2],'#ffc5e5',.45)].map(brighten);
+    case 2:return [blend(base[0],'#b3acff',.45),blend(base[1],'#f7ffff',.5),blend(base[2],'#87f5dc',.62)].map(brighten);
+    case 3:return [blend(base[0],ink,.22),base[1],blend(next,ink,.12)].map(brighten);
+    case 4:return [blend(base[0],'#ffb989',.5),'#fff6e6',blend(base[2],'#ff9caa',.52)].map(brighten);
+    default:return base.map(brighten);
   }
 }
 
@@ -1759,8 +2004,366 @@ function refreshPreview(){
     fitPreview.observe(frame);
   });
 }
+
+/* ===== 우리 반 방: QR 로 들어와 번호를 고르면 계획표가 선생님께 모인다. 방은 만든 지 24시간 뒤 서버에서 지워진다 ===== */
+// 화면은 버셀·홈서버 어디서 열려도 방 서버는 홈서버 하나다(데이터 원본 하나).
+const API=(/(^|\.)moonsunezip\.com$/.test(location.hostname)||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))?'':'https://vacation.moonsunezip.com';
+const PAGE_URL=location.protocol==='file:'?'https://vacation.moonsunezip.com/':location.origin+location.pathname;
+// 학생 QR 은 늘 문수네집 서버 화면으로 보낸다(버셀에서 방을 만들어도). 혼자 쓰는 계획표는 주소마다 따로 저장되니 버셀 주소는 그대로 둔다
+const ROOM_PAGE=API?API+'/':PAGE_URL;
+const ROOM_RE=/^[a-hj-km-np-z2-9]{5}$/;
+const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+const lsDel=k=>{ try{ localStorage.removeItem(k); }catch(e){} };
+const lsJson=k=>{ try{ return JSON.parse(lsGet(k)); }catch(e){ return null; } };
+const deviceId=(()=>{ let d=lsGet('vp_device');
+  if(!/^[a-z0-9]{8,40}$/.test(d||'')){ d=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join(''); lsSet('vp_device',d); }
+  return d; })();
+const room={code:'',no:0,count:0,state:'',saved:0};   // 학생
+let teacher=null;                                     // 선생님: {code,key,count,expires(이 기기 시계)}
+let syncTimer=0, syncWait=0, editSeq=0, pollTimer=0, syncBusy=false, syncAgain=false;
+const $=id=>document.getElementById(id);
+
+async function roomApi(method,path,body,extra={}){
+  let r;
+  try{ r=await fetch(API+'/api'+path,{method,headers:{'Content-Type':'application/json',...(extra.headers||{})},
+    body:body?JSON.stringify(body):undefined,keepalive:!!extra.keepalive}); }
+  catch(e){ const err=new Error('방 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); err.status=0; throw err; }
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok){ const err=new Error(data.message||'잠시 뒤 다시 해 주세요.'); err.status=r.status; throw err; }
+  return data;
+}
+const clockText=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const dayText=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const toLocalTime=r=>Date.now()+(r.expires-r.now);   // 서버 시계와 이 기기 시계가 달라도 남은 시간은 같게
+const unsentKey=()=>LS_KEY+'!';
+
+// 서버에서 받은 남의 계획표는 그대로 믿지 않는다(색·시간·글자 수를 정해진 꼴로만)
+function cleanPlan(p){
+  p=p&&typeof p==='object'?p:{};
+  const str=v=>typeof v==='string'?Array.from(v).slice(0,2000).join(''):'';   // 글자 단위로 잘라 이모지가 반쪽 나지 않게
+  const time=v=>/^(([01]\d|2[0-3]):(00|30)|24:00)$/.test(v)?v:'';
+  const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+  const goal={};
+  document.querySelectorAll('.gdata').forEach(el=>{ goal[el.id]=str(p.goal&&p.goal[el.id]); });
+  const weeks=Number.isInteger(p.weeksCount)&&p.weeksCount>=1&&p.weeksCount<=12?p.weeksCount:3;
+  const blocks=(Array.isArray(p.blocks)?p.blocks:[]).slice(0,100).map((b,i)=>({id:i+1,start:time(b&&b.start),end:time(b&&b.end),
+    activity:str(b&&b.activity),color:/^#[0-9a-f]{6}$/i.test(b&&b.color)?b.color:'#35bcd8'})).filter(b=>b.start&&b.end&&b.activity);
+  return { schoolName:str(p.schoolName), childGrade:str(p.childGrade), childClass:str(p.childClass), childNumber:str(p.childNumber),
+    planTitle:str(p.planTitle), startDate:date(p.startDate), endDate:date(p.endDate), summer:p.summer===true,
+    printTheme:p.printTheme, printStyle:p.printStyle, pictureChoice:p.pictureChoice, weeksCount:weeks, currentWeek:0,
+    blocks, nextId:blocks.length+1, goal,
+    bucket:(Array.isArray(p.bucket)?p.bucket:[]).slice(0,200).map(b=>({text:str(b&&b.text),done:!!(b&&b.done===true),
+      ...(b&&(b.sample===0||b.sample===1)?{sample:b.sample}:{})})).filter(b=>b.text||'sample' in b),
+    habits:(Array.isArray(p.habits)?p.habits:[]).slice(0,60).map(h=>({name:str(h&&h.name),
+      weeks:(Array.isArray(h&&h.weeks)?h.weeks:[]).slice(0,12).map(w=>Array.from({length:7},(_,d)=>Array.isArray(w)&&w[d]===true))})) };
+}
+
+/* ----- 학생 ----- */
+function roomChanged(){ // saveAll 마다: 방에 들어와 있으면 잠시 뒤 선생님께 보낸다
+  if(!room.no||room.state==='gone'||room.state==='moved') return;
+  editSeq++; lsSet(unsentKey(),'1');
+  if(room.state==='joining') return;   // 번호 확인이 끝나면 보낸다
+  setSync('wait','저장 대기 중…');
+  clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,8000);
+}
+async function syncNow(keepalive){
+  clearTimeout(syncTimer); syncTimer=0;
+  if(!room.no||room.state) return;   // gone·moved·joining
+  if(syncBusy){ syncAgain=true; return; }   // 앞의 것이 끝나면 한 번 더(옛 계획표가 나중에 저장되지 않게)
+  syncBusy=true;
+  const seq=editSeq, plan=collectData();
+  delete plan.childName;   // 이름은 이 기기에만 둔다
+  setSync('wait','보내는 중…');
+  try{
+    const r=await roomApi('PUT',`/rooms/${room.code}/plans/${room.no}`,{device:deviceId,plan},{keepalive:keepalive===true});
+    syncWait=0; room.saved=Date.now();
+    if(seq===editSeq) lsDel(unsentKey());
+    setSync('ok','✅ 선생님께 저장됨 '+clockText(room.saved));
+  }catch(e){
+    if(e.status===404){ room.state='gone'; renderBar(); return; }
+    if(e.status===409){ room.state='moved'; lsDel('vp_room'); renderBar(); return; }
+    if(e.status>=400&&e.status<500){ setSync('fail','⚠️ '+e.message); return; }   // 다시 보내도 같다: 고친 뒤 다음 저장에 보낸다
+    syncWait=Math.min((syncWait||1500)*2,30000);   // 503·끊김: 늘려 가며 다시
+    setSync('fail','⚠️ 아직 못 보냈어요 — '+e.message);
+    clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,syncWait+Math.random()*1000);
+  }finally{
+    syncBusy=false;
+    if(syncAgain){ syncAgain=false; if(!syncTimer) syncNow(); }
+  }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&syncTimer) syncNow(true); });
+function setSync(cls,text){ const el=$('syncState'); if(el){ el.className='sync '+cls; el.textContent=text; } }
+
+async function openJoin(note){
+  $('joinModal').style.display='flex';
+  $('joinNote').textContent=note||'';
+  $('joinNums').replaceChildren();
+  try{
+    const r=await roomApi('GET',`/rooms/${room.code}`);
+    room.count=r.count;
+    $('joinSub').textContent='내 번호를 눌러 주세요. 다 쓴 계획표는 선생님께 저절로 모여요.';
+    for(let no=1;no<=r.count;no++){
+      const b=document.createElement('button'); b.type='button'; b.textContent=no;
+      b.onclick=()=>joinAs(no,false);
+      $('joinNums').append(b);
+    }
+  }catch(e){ $('joinSub').textContent=e.message; }
+}
+async function joinAs(no,force){
+  $('joinNote').textContent='들어가는 중이에요…';
+  let r;
+  try{ r=await roomApi('POST',`/rooms/${room.code}/join`,{no,device:deviceId,force}); }
+  catch(e){ $('joinNote').textContent=e.message; return; }
+  if(r.taken){
+    $('joinNote').textContent='';
+    if(confirm(`${no}번은 다른 기기에서 쓰고 있어요.\n이 기기로 가져와서 이어 쓸까요? (먼저 쓰던 기기에서는 더 저장되지 않아요)`)) joinAs(no,true);
+    return;
+  }
+  room.no=no; room.count=r.room.count; room.state='';
+  lsSet('vp_room',JSON.stringify({code:room.code,no}));
+  LS_KEY='moonsunePlan_v2@'+room.code+'#'+no;
+  const local=readSaved(), unsent=!(force&&r.plan)&&lsGet(unsentKey())==='1';
+  if(!unsent) lsDel(unsentKey());   // 다른 기기에서 넘겨받았으면 그 기기가 쓴 서버본이 더 새 것이다
+  if(local&&(unsent||!r.plan)){ applyData(local); }          // 이 기기에서 쓰고 아직 못 보낸 것이 먼저
+  else if(r.plan){ const d=cleanPlan(r.plan); d.childName=local?local.childName||'':''; applyData(d); room.saved=r.updated; }
+  else{ applyData({}); loadSample(); document.getElementById('childNumber').value=no+'번'; }
+  renderAll(); storeLocal();
+  $('joinModal').style.display='none';
+  renderBar();
+  if(unsent||!r.plan){ editSeq++; lsSet(unsentKey(),'1'); syncNow(); }
+  else setSync('ok','✅ 선생님께 저장된 계획표를 불러왔어요');
+}
+$('joinSolo').onclick=()=>{ lsDel('vp_room'); location.replace(PAGE_URL); };
+
+/* ----- 선생님 ----- */
+const teacherHeaders=()=>({headers:{'X-Teacher-Key':teacher.key}});
+const studentUrl=()=>ROOM_PAGE+'?room='+teacher.code;
+function drawQr(el,text){
+  if(typeof qrcode!=='function'){ el.innerHTML='<p class="room-warn">QR을 그리지 못했어요. 아래 주소를 학생들에게 알려 주세요.</p>'; return; }
+  const q=qrcode(0,'M'); q.addData(text); q.make();
+  el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+}
+function openTeacher(){ $('roomModal').style.display='flex'; renderTeacher(); }
+function closeTeacher(){ $('roomModal').style.display='none'; clearTimeout(pollTimer); }
+function renderTeacher(){
+  const open=!!(teacher&&teacher.expires>Date.now());
+  if(!open&&teacher){ teacher=null; lsDel('vp_teacher'); renderBar(); }
+  $('roomMake').hidden=open; $('roomOpen').hidden=!open;
+  if(!open) return;
+  $('roomCode').textContent=teacher.code;
+  $('roomUrl').textContent=studentUrl();
+  drawQr($('roomQr'),studentUrl());
+  $('roomExpire').innerHTML=`⏰ <b>${dayText(teacher.expires)}</b>에 방과 학생 계획표가 서버에서 저절로 지워져요. 그 전에 꼭 zip으로 저장해 두세요.`;
+  $('roomRoster').value=lsGet('vp_roster@'+teacher.code)||'';
+  paintNums([]);
+  pollStatus();
+}
+function paintNums(members){
+  const by=new Map(members.map(m=>[m.no,m.updated]));
+  const wrap=$('roomNums'); wrap.replaceChildren();
+  let saved=0, joined=0;
+  for(let no=1;no<=teacher.count;no++){
+    const s=document.createElement('span'), t=by.get(no);
+    s.textContent=no;
+    if(t){ s.className='ok'; s.title=no+'번 · '+clockText(Date.now()-(teacher.serverNow-t))+' 저장'; saved++; }
+    else if(by.has(no)){ s.className='in'; s.title=no+'번 · 쓰는 중'; joined++; }
+    wrap.append(s);
+  }
+  $('roomSum').textContent=`저장 ${saved}명 · 쓰는 중 ${joined}명 / 전체 ${teacher.count}명`;
+}
+async function pollStatus(){
+  clearTimeout(pollTimer);
+  if(!teacher||$('roomModal').style.display==='none') return;
+  try{
+    const r=await roomApi('GET',`/rooms/${teacher.code}/status`,null,teacherHeaders());
+    teacher.serverNow=r.room.now; paintNums(r.members);
+  }catch(e){
+    if(e.status===404||e.status===403){ teacher=null; lsDel('vp_teacher'); renderTeacher(); renderBar(); $('roomMakeNote').textContent='방이 사라졌어요. 새로 만들 수 있어요.'; return; }
+    $('roomNote').textContent=e.message;
+  }
+  pollTimer=setTimeout(pollStatus,document.hidden?30000:10000);
+}
+$('roomCreate').onclick=async()=>{
+  const count=Number($('roomCount').value), btn=$('roomCreate');
+  if(!(Number.isInteger(count)&&count>=1&&count<=45)){ $('roomMakeNote').textContent='학생 수는 1~45명으로 적어 주세요.'; return; }
+  btn.disabled=true; $('roomMakeNote').textContent='방을 만드는 중이에요…';
+  try{
+    const r=await roomApi('POST','/rooms',{count,requestId:deviceId+Date.now().toString(36)});
+    teacher={code:r.code,key:r.key,count:r.room.count,expires:toLocalTime(r.room)};
+    lsSet('vp_teacher',JSON.stringify(teacher));
+    $('roomMakeNote').textContent='';
+    renderTeacher(); renderBar();
+  }catch(e){ $('roomMakeNote').textContent=e.message; }
+  finally{ btn.disabled=false; }
+};
+$('roomRoster').oninput=()=>lsSet('vp_roster@'+teacher.code,$('roomRoster').value);
+$('roomCopy').onclick=async()=>{
+  try{ await navigator.clipboard.writeText(studentUrl()); $('roomNote').textContent='주소를 복사했어요.'; }
+  catch(e){ $('roomNote').textContent='복사하지 못했어요. 주소를 직접 골라 복사해 주세요.'; }
+};
+$('roomBig').onclick=()=>{ drawQr($('qrBigImg'),studentUrl()); $('qrBigCode').textContent=teacher.code; $('qrBig').style.display='flex'; };
+$('qrBigClose').onclick=()=>{ $('qrBig').style.display='none'; };
+$('roomClose').onclick=closeTeacher;
+$('roomModal').addEventListener('click',e=>{ if(e.target.id==='roomModal') closeTeacher(); });
+$('roomDelete').onclick=async()=>{
+  if(!confirm('지금 방을 지우면 학생들이 쓴 계획표도 서버에서 모두 사라져요.\nzip으로 저장해 두었나요?')) return;
+  try{ await roomApi('DELETE',`/rooms/${teacher.code}`,null,teacherHeaders()); }
+  catch(e){ if(e.status!==404){ $('roomNote').textContent=e.message; return; } }
+  lsDel('vp_roster@'+teacher.code); lsDel('vp_teacher'); teacher=null;
+  renderTeacher(); renderBar();
+};
+
+// 명렬표: "1 김하늘", "김하늘", 엑셀에서 붙인 "1<탭>김하늘" 모두 받는다
+function rosterNames(){
+  const names=[];
+  ($('roomRoster').value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach((line,i)=>{
+    const m=line.match(/^(\d{1,2})\s*(?:번|[.)\t,:]|\s)\s*(.+)$/);
+    if(m) names[+m[1]]=m[2].trim().slice(0,20); else names[i+1]=line.slice(0,20);
+  });
+  return names;
+}
+
+/* ----- zip 저장: 학생마다 인쇄용 3쪽을 HTML 한 장으로(인터넷 없이도 열림, 글꼴만 온라인) ----- */
+const CRC_TABLE=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(bytes){ let c=0xFFFFFFFF; for(let i=0;i<bytes.length;i++) c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+// 압축 없이 담는 zip(STORE). 이름은 UTF-8 표시(0x0800)를 켜서 한글 파일 이름이 깨지지 않게
+function makeZip(files){
+  const enc=new TextEncoder(), parts=[], central=[], d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), day=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name), crc=crc32(f.data), size=f.data.length;
+    const head=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,day,2],[14,crc,4],[18,size,4],[22,size,4],[26,name.length,2],[28,0,2]]
+      .forEach(([at,v,n])=>n===4?head.setUint32(at,v,true):head.setUint16(at,v,true));
+    parts.push(head,name,f.data);
+    const cen=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,day,2],[16,crc,4],[20,size,4],[24,size,4],[28,name.length,2],[42,offset,4]]
+      .forEach(([at,v,n])=>n===4?cen.setUint32(at,v,true):cen.setUint16(at,v,true));
+    central.push(cen,name);
+    offset+=30+name.length+size;
+  }
+  const cenSize=central.reduce((s,p)=>s+p.byteLength,0), end=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,cenSize,4],[16,offset,4]]
+    .forEach(([at,v,n])=>n===4?end.setUint32(at,v,true):end.setUint16(at,v,true));
+  return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+const EXPORT_CSS=`
+body.export{background:#e9eef2;padding:24px 0;min-height:0}
+.student{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink);font-family:var(--f-body)}
+.student.winter{background:none}
+.student .print-page{width:794px;height:1123px;margin:0 auto 24px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+@media print{body.export{background:none;padding:0}.student .print-page{width:auto;margin:0;box-shadow:none}.student+.student{break-before:page;page-break-before:always}}`;
+function exportPage(list,title){
+  const css=document.querySelector('style').textContent, font=document.querySelector('link[href*="fonts.googleapis.com/css2"]').href;
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title><link rel="stylesheet" href="${font}"><style>${css}${EXPORT_CSS}</style></head><body class="export">
+${list.map(s=>`<div class="student ${s.cls}${s.winter?' winter':''}">${s.html}</div>`).join('\n')}
+</body></html>`;
+}
+$('roomZip').onclick=async()=>{
+  const btn=$('roomZip'), note=$('roomNote');
+  btn.disabled=true; note.textContent='계획표를 모으는 중이에요…';
+  try{
+    const {plans}=await roomApi('GET',`/rooms/${teacher.code}/plans`,null,teacherHeaders());
+    if(!plans.length){ note.textContent='아직 저장한 학생이 없어요.'; return; }
+    const names=rosterNames(), mine=JSON.parse(JSON.stringify(collectData())), students=[];
+    try{
+      for(const p of plans){
+        const d=cleanPlan(p.plan);
+        d.childName=names[p.no]||'';
+        if(!d.childNumber) d.childNumber=p.no+'번';
+        applyData(d); applySeason(); buildPrintArea();
+        students.push({no:p.no,name:d.childName,winter:!summer,cls:printArea.className,html:printArea.innerHTML});
+        note.textContent=`계획표를 만드는 중이에요… (${students.length}/${plans.length})`;
+        await new Promise(r=>setTimeout(r,0));
+      }
+    }finally{ applyData(mine); renderAll(); }   // 선생님 자기 계획표로 되돌린다
+    const enc=new TextEncoder(), two=n=>String(n).padStart(2,'0');
+    const files=[{name:'전체보기.html',data:enc.encode(exportPage(students,'우리 반 방학계획표 전체'))}]
+      .concat(students.map(s=>{ const label=`${two(s.no)}번${s.name?' '+safeName(s.name):''}`;
+        return {name:`학생별/${label}.html`,data:enc.encode(exportPage([s],label+' 방학계획표'))}; }));
+    const d=new Date();
+    forceDownload(makeZip(files),`우리반_방학계획표_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}.zip`,'application/zip');
+    note.textContent=`✅ ${students.length}명 계획표를 zip으로 저장했어요. 「전체보기.html」을 열어 한 번에 인쇄할 수 있어요.`;
+  }catch(e){ console.error(e); note.textContent=e.message||'zip을 만들지 못했어요.'; }
+  finally{ btn.disabled=false; }
+};
+
+/* ----- 방 막대 ----- */
+function renderBar(){
+  const bar=$('roomBar'); bar.hidden=false; bar.className='roombar';
+  if(room.code&&room.state==='gone'){
+    bar.classList.add('gone');
+    bar.innerHTML='<span>🏫 우리 반 방이 닫혔어요(만든 지 하루가 지났거나 선생님이 지웠어요). 계획표는 이 기기에 그대로 있어요.</span><button id="barSolo">혼자 쓰기로 계속</button>';
+    $('barSolo').onclick=()=>{
+      const mine='moonsunePlan_v2';
+      if(!lsGet(mine)||confirm('혼자 쓰던 계획표가 이 기기에 있어요.\n방에서 쓴 계획표로 바꿀까요? (취소하면 혼자 쓰던 계획표를 열어요)'))
+        lsSet(mine,JSON.stringify(collectData()));
+      lsDel('vp_room'); location.replace(PAGE_URL);
+    };
+  }else if(room.code&&room.state==='moved'){
+    bar.classList.add('gone');
+    bar.innerHTML=`<span>🏫 다른 기기에서 ${room.no}번을 가져갔어요. 이 기기에서는 더 저장되지 않아요.</span><button id="barRejoin">번호 다시 고르기</button>`;
+    $('barRejoin').onclick=()=>{ room.no=0; room.state=''; renderBar(); openJoin(); };
+  }else if(room.no){
+    bar.classList.add('student');
+    bar.innerHTML=`<span>🏫 우리 반 방 · <b>${room.no}번</b>으로 쓰고 있어요</span><span id="syncState" class="sync"></span>`+
+      '<button id="barSync">지금 보내기</button><button id="barSwap" class="link">번호 바꾸기</button><small>쓴 내용은 몇 초 뒤 선생님께 저절로 저장돼요. 이름은 이 기기에만 남고 선생님께는 번호로 가요.</small>';
+    $('barSync').onclick=()=>syncNow();
+    $('barSwap').onclick=()=>{ if(!confirm(`번호를 다시 고를까요?\n지금까지 쓴 내용은 ${room.no}번에 남고, 새 번호에서는 그 번호의 계획표를 열어요.`)) return; lsDel('vp_room'); room.no=0; renderBar(); openJoin(); };
+  }else if(room.code){
+    bar.innerHTML='<span>🏫 우리 반 방에 들어가는 중이에요. 내 번호를 골라 주세요.</span><button id="barJoin">번호 고르기</button>';
+    $('barJoin').onclick=()=>openJoin();
+  }else if(teacher&&teacher.expires>Date.now()){
+    bar.innerHTML=`<span>🏫 우리 반 방이 열려 있어요(코드 <b>${teacher.code}</b>) · ${dayText(teacher.expires)}에 사라져요</span><button id="barTeacher">방 보기 · zip 저장</button>`;
+    $('barTeacher').onclick=openTeacher;
+  }else if(location.protocol==='file:'){
+    bar.innerHTML='<span>👩‍🏫 반 학생들이 QR로 들어와 쓴 계획표를 한 번에 모으려면 인터넷 주소에서 열어 주세요.</span><a class="link" href="https://vacation.moonsunezip.com/" target="_blank" rel="noopener">vacation.moonsunezip.com</a>';
+  }else{
+    bar.innerHTML='<span>👩‍🏫 선생님이라면? 반 학생들이 QR로 들어와 쓴 계획표를 한 번에 모을 수 있어요.</span><button id="barTeacher">우리 반 QR 방 만들기</button>';
+    $('barTeacher').onclick=openTeacher;
+  }
+}
+// 시작할 때: 주소의 ?room= 을 보고 학생 계획표 저장 칸을 따로 고른다(혼자 쓰던 계획표와 섞이지 않게)
+function roomBoot(){
+  const t=lsJson('vp_teacher');
+  if(t&&ROOM_RE.test(t.code)&&t.expires>Date.now()) teacher=t; else if(t) lsDel('vp_teacher');
+  const code=new URLSearchParams(location.search).get('room')||'';
+  if(!ROOM_RE.test(code)) return;
+  if(teacher&&teacher.code===code){ history.replaceState(null,'',PAGE_URL); return 'teacher'; } // 선생님이 자기 QR 을 찍어 본 것
+  room.code=code;
+  const j=lsJson('vp_room');
+  if(j&&j.code===code&&Number.isInteger(j.no)) room.no=j.no;
+  LS_KEY='moonsunePlan_v2@'+code+(room.no?'#'+room.no:'');
+}
+async function roomStart(boot){
+  renderBar();
+  if(boot==='teacher') return openTeacher();
+  if(!room.code) return;
+  if(!room.no) return openJoin();
+  // 같은 기기로 다시 들어옴: 번호를 확인하고 이어 쓴다. 확인하는 동안 고친 것은 '못 보냄' 표시만 해 둔다
+  room.state='joining'; renderBar(); setSync('wait','방을 확인하는 중…');
+  try{
+    const r=await roomApi('POST',`/rooms/${room.code}/join`,{no:room.no,device:deviceId,force:false});
+    room.state='';
+    if(r.taken){ const no=room.no; room.no=0; lsDel('vp_room'); renderBar(); return openJoin(`${no}번은 다른 기기에서 가져갔어요. 번호를 다시 골라 주세요.`); }
+    room.count=r.room.count;
+    const unsent=lsGet(unsentKey())==='1';
+    if(r.plan&&!unsent){ const d=cleanPlan(r.plan); d.childName=$('childName').value; applyData(d); renderAll(); storeLocal(); room.saved=r.updated; }
+    renderBar();
+    if(unsent||!r.plan){ editSeq++; syncNow(); } else setSync('ok','✅ 선생님께 저장된 계획표를 이어 써요');
+  }catch(e){
+    room.state=e.status===404?'gone':'';
+    renderBar();
+    if(!room.state){ setSync('fail','⚠️ 방 서버에 아직 연결하지 못했어요 — 쓰는 내용은 이 기기에 저장되고 다시 보내 볼게요'); syncTimer=setTimeout(syncNow,5000); }
+  }
+}
+
 /* ===== 시작 ===== */
 buildTimeOptions(); buildPresets(); buildSwatches(); setColor('#35bcd8');
+const roomMode=roomBoot();
 const hadData=loadAll(); if(!hadData) loadSample();
 applySeason();
 buildWeeksSelect();
@@ -1784,6 +2387,13 @@ document.getElementById('actColor').addEventListener('input',e=>document.querySe
 ['startDate','endDate'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ recomputeWeeksFromDates(); renderHabits(); saveAll(); }));
 
 renderList(); renderHabits();
+roomStart(roomMode);
+function openPrivacy(){ const d=document.getElementById('privacy'); if(location.hash==='#privacy'&&d){ d.open=true; d.scrollIntoView(); } }
+addEventListener('hashchange',openPrivacy); openPrivacy();
+// 머리말 펼침 단추: 바깥이나 안의 링크를 누르면 닫고, 하나를 열면 다른 것은 닫는다
+document.addEventListener('click',e=>document.querySelectorAll('details.drop[open]').forEach(d=>{
+  if(!d.querySelector('summary').contains(e.target)) d.open=false;
+}));
 
 if(document.fonts&&document.fonts.ready){
   Promise.all([document.fonts.load("64px 'Black Han Sans'"),document.fonts.load("30px 'Do Hyeon'"),document.fonts.load("26px 'Gaegu'")]).catch(()=>{});

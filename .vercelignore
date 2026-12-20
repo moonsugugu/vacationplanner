@@ -1,0 +1,6 @@
+# 버셀에는 화면(index.html, og.jpg)만 올린다. 방 서버는 홈서버에서 따로 돈다
+server/
+test/
+node_modules/
+package.json
+package-lock.json
