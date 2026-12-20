@@ -507,6 +507,19 @@
   .qr-big p{font-family:var(--f-head); font-size:clamp(20px,3vw,34px); margin:0; text-align:center;}
   .qr-big b{color:var(--coral-deep); letter-spacing:4px;}
   @media (max-width:700px){.room-grid{grid-template-columns:1fr;} .room-qr{max-width:280px; margin:0 auto;}}
+  .room-share{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .room-share .btn{flex:1 1 140px; padding:11px 10px;}
+  .room-even{display:block; margin:10px 0 2px; font:14px var(--f-ui); color:var(--ink); cursor:pointer;}
+  .room-even small{color:#8aa4ae;}
+  .slide-show{position:fixed; inset:0; z-index:300; display:flex; flex-direction:column; background:#22323c;}
+  .slide-show[hidden]{display:none;}
+  .slide-bar{display:flex; align-items:center; gap:8px; padding:8px 12px; background:#16222a; color:#fff; font:15px var(--f-ui);}
+  .slide-bar b{font:20px var(--f-head); min-width:170px; text-align:center;}
+  .slide-bar button{border:1px solid #4b6270; background:#2c3f4b; color:#fff; border-radius:10px; padding:7px 12px; font:14px var(--f-ui); cursor:pointer;}
+  .slide-bar button:hover{background:#3a5261;}
+  .slide-sp{flex:1;}
+  #slideFrame{flex:1; width:100%; border:0; background:#22323c;}
+  @media (max-width:640px){.slide-bar{flex-wrap:wrap;} .slide-sp{display:none;}}
   .room-warn-big{font-size:17px; font-weight:700; text-align:center; margin:4px 0 16px;}
   .make-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
   .make-card{border:2px solid var(--line); border-radius:18px; padding:18px 16px; background:#fbfeff; text-align:center;}
@@ -798,7 +811,7 @@
         <ul>
           <li>혼자 쓸 때: 쓴 계획표는 이용자 기기의 브라우저에만 저장하고 서버로 보내지 않습니다.</li>
           <li>우리 반 방을 쓸 때 서버가 처리하는 항목: 방 코드(영어 소문자·숫자 5자리), 학생 수, 학생 번호, 계획표 내용(학교 이름·학년·반·번호, 계획표 제목, 방학 기간, 하루 시간표, 목표와 다짐, 버킷리스트, 습관 달력 표시와 주 수, 여름·겨울과 그림·인쇄 디자인 선택), 기기를 구별하는 임의의 식별값, 선생님 화면을 여는 열쇠의 해시값(원래 값을 알 수 없게 바꾼 값), 방을 만든 때·사라질 때·계획표를 저장한 때의 시각.</li>
-          <li>처리 목적: 학생이 번호를 골라 쓴 계획표를 선생님께 모으고, 선생님이 반 전체 계획표를 인쇄용 파일(zip)로 저장하고, 저장한 zip을 다시 올리면 그 계획표로 새 방을 만들어 이어 쓰게 하기 위해서입니다. 기기 식별값은 그 번호를 쓰는 기기를 확인하는 데 쓰고, 시각은 저장 여부를 보여 주고 보관 기간을 세는 데 씁니다.</li>
+          <li>처리 목적: 학생이 번호를 골라 쓴 계획표를 선생님께 모으고, 선생님이 반 전체 계획표를 화면에서 함께 보거나(다같이 보기) 한 번에 인쇄하고, 인쇄용 파일(zip)로 저장하고, 저장한 zip을 다시 올리면 그 계획표로 새 방을 만들어 이어 쓰게 하기 위해서입니다. 기기 식별값은 그 번호를 쓰는 기기를 확인하는 데 쓰고, 시각은 저장 여부를 보여 주고 보관 기간을 세는 데 씁니다.</li>
           <li>서버가 따로 받지 않는 정보: 학생·선생님의 이름, 전화번호, 이메일, 주소, 위치. 학생이 이름 칸에 쓴 이름은 보내기 전에 빼고, 선생님이 넣은 명렬표는 선생님 기기의 브라우저 안에서만 씁니다.</li>
           <li>목표·버킷리스트·시간표 같은 글은 자유롭게 적으므로, 글 안에 이름이나 연락처를 적으면 그 글의 일부로 서버에 저장됩니다. 선생님은 학생에게 계획표 글에 이름이나 연락처를 적지 않도록 안내해 주시기 바랍니다.</li>
           <li>서비스의 서버 프로그램은 접속한 기기의 인터넷 주소(IP)를 기록하지 않습니다. 오류가 나면 요청 종류와 오류 내용만 기록하며, 이때 방 코드는 가립니다.</li>
@@ -807,8 +820,8 @@
         <ul>
           <li>우리 반 방의 정보는 서버가 비정상 종료되면 비워질 수 있는 임시 저장소에만 두며, 방을 만든 뒤 24시간이 지나면 방이 닫히고 그 뒤 10분 안에 자동으로 삭제합니다. 그때 서버가 꺼져 있었다면 다시 켜질 때 삭제합니다.</li>
           <li>선생님이 「방 지금 지우기」를 누르면 그 방과 학생 계획표를 바로 삭제합니다.</li>
-          <li>다음 값은 이용자 기기의 브라우저에만 저장합니다: 쓴 계획표(이름 칸 포함)와 아직 보내지 못했다는 표시, 기기 식별값, 학생이 들어간 방 코드와 고른 번호, 선생님이 만든 방의 코드·학생 수·사라질 시각·선생님 열쇠, 선생님이 넣은 명렬표. 이 값들은 브라우저 기록을 지우면 함께 사라집니다. 여럿이 함께 쓰는 기기에서는 다 쓴 뒤 브라우저 기록을 지워 주시기 바랍니다.</li>
-          <li>선생님이 「zip으로 저장」으로 내려받은 파일과 PDF·사진으로 저장한 파일은 그 기기에만 있습니다. zip 파일에는 명렬표에 넣은 학생 이름과 계획표가 들어 있으며, 보관과 삭제는 내려받은 사람이 합니다. 이 zip을 「저장한 zip 올리기」로 다시 올리면 zip 파일은 그 기기의 브라우저 안에서 읽고, 이름은 빼고 계획표만 서버로 보내 새 방을 만들고, 이름은 그 기기의 명렬표로만 되살립니다. 새 방도 만든 뒤 24시간이 지나면 위와 같이 삭제합니다.</li>
+          <li>다음 값은 이용자 기기의 브라우저에만 저장합니다: 쓴 계획표(이름 칸 포함)와 아직 보내지 못했다는 표시, 기기 식별값, 학생이 들어간 방 코드와 고른 번호, 선생님이 만든 방의 코드·학생 수·사라질 시각·선생님 열쇠, 선생님이 넣은 명렬표, 짝수 장 맞추기 설정. 이 값들은 브라우저 기록을 지우면 함께 사라집니다. 여럿이 함께 쓰는 기기에서는 다 쓴 뒤 브라우저 기록을 지워 주시기 바랍니다.</li>
+          <li>「다같이 보기」와 「다같이 인쇄」는 선생님 기기의 브라우저 안에서 화면을 만들며, 따로 파일로 남기지 않습니다. 선생님이 「zip으로 저장」으로 내려받은 파일과 PDF·사진으로 저장한 파일은 그 기기에만 있습니다. zip 파일에는 명렬표에 넣은 학생 이름과 계획표가 들어 있으며, 보관과 삭제는 내려받은 사람이 합니다. 이 zip을 「저장한 zip 올리기」로 다시 올리면 zip 파일은 그 기기의 브라우저 안에서 읽고, 이름은 빼고 계획표만 서버로 보내 새 방을 만들고, 이름은 그 기기의 명렬표로만 되살립니다. 새 방도 만든 뒤 24시간이 지나면 위와 같이 삭제합니다.</li>
           <li>파기 방법: 방과 학생 계획표를 데이터베이스에서 삭제합니다.</li>
         </ul>
         <p><b>제4조 (제3자 제공과 처리 위탁)</b></p>
@@ -819,7 +832,7 @@
         <p><b>제5조 (개인정보의 안전성 확보 조치)</b></p>
         <ul>
           <li>전송 암호화: 모든 화면과 데이터 통신은 HTTPS로 주고받습니다.</li>
-          <li>방 단위 분리: 정보는 방마다 나뉘어 있습니다. 반 전체의 계획표와 저장 현황을 보는 선생님 화면(진행 상황·zip 저장·방 지우기)은 선생님 열쇠가 있어야 열립니다. 한 번호의 계획표는 그 방 코드로 들어와 그 번호를 고른 기기에 보이며, 다른 기기가 같은 번호를 가져가면 먼저 쓰던 기기에서는 더 저장되지 않습니다.</li>
+          <li>방 단위 분리: 정보는 방마다 나뉘어 있습니다. 반 전체의 계획표와 저장 현황을 보는 선생님 화면(진행 상황·다같이 보기·다같이 인쇄·zip 저장·방 지우기)은 선생님 열쇠가 있어야 열립니다. 한 번호의 계획표는 그 방 코드로 들어와 그 번호를 고른 기기에 보이며, 다른 기기가 같은 번호를 가져가면 먼저 쓰던 기기에서는 더 저장되지 않습니다.</li>
           <li>접근 통제: 서버는 인터넷에 직접 열려 있지 않고 Cloudflare의 보안 연결(터널)을 거쳐서만 접속되며, 관리 권한은 운영자에게만 있습니다. 선생님 열쇠는 데이터베이스에 해시값으로만 저장합니다. 방을 만든 직후 10분 동안은 같은 요청이 다시 올 때를 대비해 만든 결과(열쇠와 선생님 기기 식별값 포함)를 서버 메모리에 두었다가 지웁니다.</li>
           <li>외부 전송 차단: 외부 AI, 광고, 이용 분석 도구를 쓰지 않습니다. 화면 글꼴(Google Fonts)과 PDF·사진 저장·QR 만들기 도구(cdnjs)만 외부에서 불러오며, 이때 계획표 내용은 보내지 않습니다. 화면 파일은 Vercel에서 받아 올 수 있으며, 계획표 내용은 Vercel로 보내지 않습니다.</li>
         </ul>
@@ -892,13 +905,32 @@
             <details class="room-roster"><summary>명렬표 넣기 (선택)</summary>
               <textarea id="roomRoster" rows="5" placeholder="한 줄에 한 명씩 붙여 넣어요. 예)&#10;1 김하늘&#10;2 이바다"></textarea>
               <small>이름은 이 기기에만 저장되고 서버로 보내지 않아요. zip 파일 이름과 계획표에 들어가요.</small></details>
-            <button class="btn" id="roomZip">📦 zip으로 저장</button>
+            <div class="room-share">
+              <button class="btn blue" id="roomSlides">📺 다같이 보기</button>
+              <button class="btn blue" id="roomPrint">🖨️ 다같이 인쇄</button>
+              <button class="btn" id="roomZip">📦 zip으로 저장</button>
+            </div>
+            <label class="room-even"><input type="checkbox" id="roomEven" checked> 번호마다 짝수 장으로 맞추기 <small>(장 수가 홀수인 학생만 빈 장 1장을 붙여요: 3장→4장, 5장→6장. 양면 인쇄해도 다른 학생이 뒷면에 섞이지 않아요. 단면 인쇄면 꺼 주세요)</small></label>
             <p class="modal-note" id="roomNote"></p>
             <button class="room-del" id="roomDelete">방 지금 지우기</button>
           </div>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ========== 우리 반 방: 다같이 보기(슬라이드) ========== -->
+  <div id="slideShow" class="slide-show" hidden>
+    <div class="slide-bar">
+      <button type="button" id="slidePrev">◀ 이전</button>
+      <b id="slideLabel"></b>
+      <button type="button" id="slideNext">다음 ▶</button>
+      <span class="slide-sp"></span>
+      <button type="button" id="slideMode">한 장씩 크게</button>
+      <button type="button" id="slideFull">⛶ 전체 화면</button>
+      <button type="button" id="slideClose">✕ 닫기</button>
+    </div>
+    <iframe id="slideFrame" title="학생 계획표 다같이 보기"></iframe>
   </div>
 
   <!-- ========== 우리 반 방: 학생 번호 고르기 ========== -->
@@ -1978,7 +2010,7 @@ function applyPrintTheme(){
     ['top','mid','bot'].forEach((key,j)=>sheet.style.setProperty('--pg-'+key,colors[j]));
     sheet.style.setProperty('--accent',accent);
     sheet.style.setProperty('--deep',blend(accent,'#19274b',.32));
-    sheet.querySelector('.p-footer').textContent=(summer?'🌊':'❄️')+' 방학플래너 · made by 문수네집  |  '+(i+1)+' / 3';
+    sheet.querySelector('.p-footer').textContent=(summer?'🌊':'❄️')+' 방학플래너 · made by 문수네집  |  '+(i+1)+' / '+sheets.length;
   });
   if(selected){
     strip.innerHTML=`<svg class="pinline" viewBox="0 0 380 44">
@@ -2273,13 +2305,13 @@ async function readZipText(file,want){
     const name=dec.decode(buf.subarray(p+46,p+46+nlen));
     p+=46+nlen+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
     if(!want.test(name)) continue;
-    if(full>5_000_000) throw Error('zip 안의 자료가 너무 커요.');
+    if(full>5000000) throw Error('zip 안의 자료가 너무 커요.');
     const at=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true), data=buf.subarray(at,at+size);
     if(method===0) return dec.decode(data);
     if(method===8&&typeof DecompressionStream==='function'){
       const rd=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts=[];
       for(let n=0;;){ const {done,value}=await rd.read(); if(done) break;
-        if((n+=value.length)>5_000_000){ rd.cancel(); throw Error('zip 안의 자료가 너무 커요.'); } parts.push(value); }
+        if((n+=value.length)>5000000){ rd.cancel(); throw Error('zip 안의 자료가 너무 커요.'); } parts.push(value); }
       return await new Blob(parts).text();
     }
     throw Error('이 zip은 이 브라우저가 풀 수 없는 방식으로 묶여 있어요. 크롬이나 엣지 최신판에서 올려 주세요.');
@@ -2291,7 +2323,7 @@ $('roomUploadFile').onchange=async()=>{
   const input=$('roomUploadFile'), f=input.files[0], note=$('roomMakeNote'), btn=$('roomUpload');
   input.value='';
   if(!f) return;
-  if(f.size>80_000_000){ note.textContent='파일이 너무 커요. 방학플래너에서 저장한 zip인지 확인해 주세요.'; return; }
+  if(f.size>80000000){ note.textContent='파일이 너무 커요. 방학플래너에서 저장한 zip인지 확인해 주세요.'; return; }
   btn.disabled=true; note.textContent='zip을 읽는 중이에요…';
   try{
     const text=await readZipText(f,/(^|[\\/])vacation-data\.json$/);
@@ -2365,17 +2397,30 @@ body.export{background:#e9eef2;padding:24px 0;min-height:0}
 .student{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink);font-family:var(--f-body)}
 .student.winter{background:none}
 .student .print-page{width:794px;height:1123px;margin:0 auto 24px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
-@media print{body.export{background:none;padding:0}.student .print-page{width:auto;margin:0;box-shadow:none}.student+.student{break-before:page;page-break-before:always}}`;
-function exportPage(list,title){
+.student .blank-page{background:#fff}
+@media print{body.export{background:none;padding:0}.student .print-page{width:auto;margin:0;box-shadow:none}.student+.student{break-before:page;page-break-before:always}.student .blank-page{height:297mm}}`;
+// 다같이 보기(슬라이드): 한 학생씩, 3장을 나란히(또는 한 장씩) 화면에 맞춰 크게
+const SLIDE_CSS=`
+body.export.slides{margin:0;padding:0;height:100vh;overflow:hidden;background:#22323c}
+.slides .student{display:none}
+.slides .student.on{display:flex;gap:28px;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,1))}
+.slides .student .print-page{flex:none;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.slides.one .student.on .print-page{display:none}
+.slides.one .student.on .print-page.on{display:block}`;
+// 양면 인쇄용 빈 장: 한 학생의 장 수가 홀수면 1장을 붙여 다음 학생이 새 종이에서 시작하게(마지막 학생 뒤에는 안 붙임)
+const BLANK_PAGE='<section class="print-page page-break blank-page"></section>';
+function exportPage(list,title,opt={}){
   const css=document.querySelector('style').textContent, font=document.querySelector('link[href*="fonts.googleapis.com/css2"]').href;
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title><link rel="stylesheet" href="${font}"><style>${css}${EXPORT_CSS}</style></head><body class="export">
-${list.map(s=>`<div class="student ${s.cls}${s.winter?' winter':''}">${s.html}</div>`).join('\n')}
+<title>${escapeHtml(title)}</title><link rel="stylesheet" href="${font}"><style>${css}${EXPORT_CSS}${opt.css||''}</style></head><body class="export ${opt.body||''}">
+${list.map((s,i)=>`<div class="student ${s.cls}${s.winter?' winter':''}">${s.html}${opt.even&&s.pages%2&&i<list.length-1?BLANK_PAGE:''}</div>`).join('\n')}
 </body></html>`;
 }
-$('roomZip').onclick=async()=>{
-  const btn=$('roomZip'), note=$('roomNote');
-  btn.disabled=true; note.textContent='계획표를 모으는 중이에요…';
+// 서버에 모인 계획표를 학생마다 인쇄 화면(3장)으로 만든다. 끝나면 선생님 자기 계획표로 되돌린다
+const SHARE_BTNS=['roomSlides','roomPrint','roomZip'];
+async function withStudents(fn){
+  const note=$('roomNote');
+  SHARE_BTNS.forEach(id=>$(id).disabled=true); note.textContent='계획표를 모으는 중이에요…';
   try{
     const {plans}=await roomApi('GET',`/rooms/${teacher.code}/plans`,null,teacherHeaders());
     if(!plans.length){ note.textContent='아직 저장한 학생이 없어요.'; return; }
@@ -2386,15 +2431,23 @@ $('roomZip').onclick=async()=>{
         d.childName=names[p.no]||'';
         if(!d.childNumber) d.childNumber=p.no+'번';
         applyData(d); applySeason(); buildPrintArea();
-        students.push({no:p.no,name:d.childName,winter:!summer,cls:printArea.className,html:printArea.innerHTML});
+        students.push({no:p.no,name:d.childName,winter:!summer,cls:printArea.className,html:printArea.innerHTML,pages:printArea.querySelectorAll('.print-page').length});
         note.textContent=`계획표를 만드는 중이에요… (${students.length}/${plans.length})`;
         await new Promise(r=>setTimeout(r,0));
       }
     }finally{ applyData(mine); renderAll(); }   // 선생님 자기 계획표로 되돌린다
-    const enc=new TextEncoder(), two=n=>String(n).padStart(2,'0');
+    note.textContent='';
+    await fn(students,plans,names);
+  }catch(e){ console.error(e); note.textContent=/[가-힣]/.test(e.message||'')?e.message:'계획표를 모으지 못했어요. 다시 눌러 주세요.'; }
+  finally{ SHARE_BTNS.forEach(id=>$(id).disabled=false); }
+}
+$('roomEven').checked=lsGet('vp_even')!=='0';
+$('roomEven').onchange=()=>lsSet('vp_even',$('roomEven').checked?'1':'0');
+$('roomZip').onclick=()=>withStudents(async(students,plans,names)=>{
+    const note=$('roomNote'), enc=new TextEncoder(), two=n=>String(n).padStart(2,'0');
     const data={app:'vacationplanner',v:1,count:teacher.count,savedAt:Date.now(),
       plans:plans.map(p=>({no:p.no,plan:p.plan,updated:p.updated})), names:Object.fromEntries(names.map((n,no)=>[no,n]).filter(([,n])=>n))};
-    const files=[{name:'전체보기.html',data:enc.encode(exportPage(students,'우리 반 방학계획표 전체'))}]
+    const files=[{name:'전체보기.html',data:enc.encode(exportPage(students,'우리 반 방학계획표 전체',{even:$('roomEven').checked}))}]
       .concat(students.map(s=>{ const label=`${two(s.no)}번${s.name?' '+safeName(s.name):''}`;
         return {name:`학생별/${label}.html`,data:enc.encode(exportPage([s],label+' 방학계획표'))}; }))
       .concat([{name:'자료/vacation-data.json',data:enc.encode(JSON.stringify(data))},
@@ -2402,9 +2455,76 @@ $('roomZip').onclick=async()=>{
     const d=new Date();
     forceDownload(makeZip(files),`우리반_방학계획표_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}.zip`,'application/zip');
     note.textContent=`✅ ${students.length}명 계획표를 zip으로 저장했어요. 「전체보기.html」을 열어 한 번에 인쇄할 수 있어요.`;
-  }catch(e){ console.error(e); note.textContent=e.message||'zip을 만들지 못했어요.'; }
-  finally{ btn.disabled=false; }
-};
+});
+// 다같이 인쇄: 숨긴 틀에 전체보기 화면을 열어 그 틀만 인쇄한다(이 화면의 인쇄 영역과 섞이지 않게)
+$('roomPrint').onclick=()=>withStudents(async students=>{
+  const even=$('roomEven').checked, pages=students.reduce((n,s,i)=>n+s.pages+(even&&i<students.length-1?s.pages%2:0),0);
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
+  f.title='인쇄';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),180000);   // afterprint 를 안 알려 주는 브라우저·중간 오류 대비
+  await new Promise(r=>{ f.onload=r; f.srcdoc=exportPage(students,'우리 반 방학계획표 인쇄',{even}); });
+  const w=f.contentWindow;
+  if(w.document.fonts) await w.document.fonts.ready;
+  await new Promise(r=>setTimeout(r,300));
+  $('roomNote').textContent=`🖨️ ${students.length}명, ${pages}장을 인쇄해요.${even?' 양면 인쇄로 고르면 학생마다 새 종이에서 시작해요.':''}`;
+  w.addEventListener('afterprint',()=>setTimeout(()=>f.remove(),500));
+  w.focus(); w.print();
+});
+/* ----- 다같이 보기(슬라이드) ----- */
+let slide=null;   // {students, i, p, one}
+function slideDoc(){ return $('slideFrame').contentDocument; }
+function slideRender(){
+  if(!slide) return;
+  const d=slideDoc(), els=[...d.querySelectorAll('.student')], s=slide.students[slide.i], el=els[slide.i];
+  els.forEach(x=>x.classList.toggle('on',x===el));
+  const pages=[...el.querySelectorAll('.print-page')];
+  d.body.classList.toggle('one',slide.one);
+  pages.forEach((x,j)=>x.classList.toggle('on',j===slide.p));
+  const w=slide.one?794:794*pages.length+28*(pages.length-1), f=$('slideFrame');
+  el.style.setProperty('--k',Math.min((f.clientWidth-40)/w,(f.clientHeight-40)/1123));
+  $('slideLabel').textContent=`${s.no}번${s.name?' '+s.name:''} · ${slide.i+1}/${slide.students.length}`+(slide.one?` · ${slide.p+1}/${pages.length}장`:'');
+  $('slideMode').textContent=slide.one?'한 학생 모두 보기':'한 장씩 크게';
+}
+function slideMove(step){
+  if(!slide) return;
+  const n=slide.students.length;
+  if(slide.one){
+    slide.p+=step;
+    if(slide.p>=slide.students[slide.i].pages){ slide.p=0; slide.i=(slide.i+1)%n; }
+    else if(slide.p<0){ slide.i=(slide.i-1+n)%n; slide.p=slide.students[slide.i].pages-1; }   // 앞 학생의 마지막 장
+  }else slide.i=(slide.i+step+n)%n;
+  slideRender();
+}
+function slideKey(e){
+  if(!slide) return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); slideMove(1); }
+  else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); slideMove(-1); }
+  else if(e.key==='Escape'&&!document.fullscreenElement) closeSlides();
+}
+function closeSlides(){
+  if(document.fullscreenElement) document.exitFullscreen();
+  $('slideShow').hidden=true; $('slideFrame').srcdoc=''; slide=null;
+  removeEventListener('keydown',slideKey); removeEventListener('resize',slideRender);
+}
+$('roomSlides').onclick=()=>withStudents(async students=>{
+  slide={students,i:0,p:0,one:false};
+  $('slideShow').hidden=false;
+  const f=$('slideFrame');
+  await new Promise(r=>{ f.onload=r; f.srcdoc=exportPage(students,'우리 반 방학계획표',{css:SLIDE_CSS,body:'slides'}); });
+  if(!slide) return;   // 불러오는 동안 닫았다
+  const d=slideDoc();
+  d.addEventListener('keydown',slideKey);
+  d.addEventListener('click',e=>slideMove(e.clientX<d.documentElement.clientWidth/2?-1:1)); // 전자칠판: 왼쪽 반 이전, 오른쪽 반 다음
+  addEventListener('keydown',slideKey); addEventListener('resize',slideRender);
+  slideRender(); f.focus();
+});
+$('slidePrev').onclick=()=>slideMove(-1);
+$('slideNext').onclick=()=>slideMove(1);
+$('slideMode').onclick=()=>{ if(!slide) return; slide.one=!slide.one; slide.p=0; slideRender(); };
+$('slideFull').onclick=()=>{ document.fullscreenElement?document.exitFullscreen():($('slideShow').requestFullscreen&&$('slideShow').requestFullscreen()); };
+$('slideClose').onclick=closeSlides;
 
 /* ----- 방 막대 ----- */
 function renderBar(){
@@ -2432,7 +2552,7 @@ function renderBar(){
     bar.innerHTML='<span>🏫 우리 반 방에 들어가는 중이에요. 내 번호를 골라 주세요.</span><button id="barJoin">번호 고르기</button>';
     $('barJoin').onclick=()=>openJoin();
   }else if(teacher&&teacher.expires>Date.now()){
-    bar.innerHTML=`<span>🏫 우리 반 방이 열려 있어요(코드 <b>${teacher.code}</b>) · ${dayText(teacher.expires)}에 사라져요</span><button id="barTeacher">방 보기 · zip 저장</button>`;
+    bar.innerHTML=`<span>🏫 우리 반 방이 열려 있어요(코드 <b>${teacher.code}</b>) · ${dayText(teacher.expires)}에 사라져요</span><button id="barTeacher">방 보기 · 인쇄 · zip</button>`;
     $('barTeacher').onclick=openTeacher;
   }else if(location.protocol==='file:'){
     bar.innerHTML='<span>👩‍🏫 반 학생들이 QR로 들어와 쓴 계획표를 한 번에 모으려면 인터넷 주소에서 열어 주세요.</span><a class="link" href="https://vacation.moonsunezip.com/" target="_blank" rel="noopener">vacation.moonsunezip.com</a>';
